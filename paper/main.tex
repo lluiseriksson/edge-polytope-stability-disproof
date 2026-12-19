@@ -38,11 +38,11 @@
 \begin{document}
 
 \begin{abstract}
-Matsui, Higashitani, Nagazawa, Ohsugi, and Hibi (\emph{J.~Algebraic Combin.}~\textbf{34}, 2011; arXiv:1003.5444v2, Section~2.1, label \texttt{q:leftplane}) observed numerically by exhaustive computation across all $273{,}192$ connected simple graphs of order $2 \le d \le 9$ that every resulting edge polytope Ehrhart polynomial $i(\mathcal{P}_G, m)$ appeared Hurwitz-stable (all roots satisfy $\RePart(z) < 0$), and asked whether $i(\mathcal{P}_G, m)$ is always stable for every $d$ and every connected simple graph $G$ of order $d$. We answer this question in the negative in a strong quantitative sense by analyzing two explicit infinite families: the clique-bowties $B_q := K_{q+1} \vee K_{q+1}$ of order $d = 2q+1$ and the vertex-transitive, $(3q-1)$-regular, $2q$-connected complements $G_q := K_{4q} \setminus (K_{q,q} \sqcup K_{q,q})$ of order $d = 4q$.
+Matsui, Higashitani, Nagazawa, Ohsugi, and Hibi (\emph{J.~Algebraic Combin.}~\textbf{34}, 2011; arXiv:1003.5444v2, Section~1.1, Question~1.1) observed numerically across all $273{,}192$ connected simple graphs of orders $2 \le d \le 9$ that every edge polytope Ehrhart polynomial $i(\mathcal{P}_G, m)$ appeared Hurwitz-stable ($\RePart(z) < 0$), and asked whether stability holds for all $d$ and all connected simple graphs $G$ of order $d$. We give a complete analytical negative resolution with unbounded right-half-plane penetration via two explicit infinite families ($q \ge 2$): the clique-bowties $B_q := K_{q+1} \vee K_{q+1}$ (two $K_{q+1}$ glued at one cut-vertex; order $d = 2q+1$) and the vertex-transitive, $(3q-1)$-regular, $2q$-connected complements $G_q := K_{4q} \setminus (K_{q,q} \sqcup K_{q,q})$ (order $d = 4q$).
 
-Our purely analytical results establish: (1) an exact independent-set facet characterization of both polytopes via a layer-cake Farkas proof; (2) exact closed-form $h^*$-polynomials for all $q \ge 2$ via disjoint-event inclusion-exclusion and an elementary symmetry bijection; (3) the elementary Hermite-Biehler style necessary condition that a stable real polynomial satisfies $W(t) > 0$ for all $t \ge 0$, where $W$ is the real-imaginary Wronskian on the imaginary axis; and (4) the uniform asymptotic limits $q^{-2z} i(\mathcal{P}_{B_q}, z) \to (4^z - 4z)/\Gamma(2z+1)$ and $q^{-2z} i(\mathcal{P}_{G_q}, z) \to (16^z - 8z)/\Gamma(2z+1)$ on compact subsets of $\{\RePart(z) > 1\}$, proving via Rouch\'e's and Hurwitz's theorems that $\sup\{\RePart(z) : i(\mathcal{P}_G, z) = 0\} \to +\infty$ as $q \to \infty$ in both families, and that arbitrarily many roots lie in $\{\RePart(z) > M\}$ for every $M > 0$.
+Analytically, we prove: (1) an independent-set inequality description of $m\mathcal{P}_G$ for any nonempty simple graph via a layer-cake Farkas proof; (2) exact closed-form $h^*$-polynomials for all $q \ge 2$; (3) that any nonconstant real polynomial $P$ with $W_P(t) < 0$ at some $t \ge 0$ (where $W_P$ is the imaginary-axis Wronskian) has a root strictly in $\{\RePart(z) > 0\}$; and (4) the uniform limits $q^{-2z} i(\mathcal{P}_{B_q}, z) \to (4^z - 4z)/\Gamma(2z+1)$ and $q^{-2z} i(\mathcal{P}_{G_q}, z) \to (16^z - 8z)/\Gamma(2z+1)$ on compact subsets of $\{\RePart(z) > 1\}$, proving via Rouch\'e's and Hurwitz's theorems that $\sup\{\RePart(z) : i(\mathcal{P}_G, z) = 0\} \to +\infty$ with arbitrarily many right-half-plane roots in both families.
 
-These analytical results are paired with three distinct finite verification layers. Exact integer and rational arithmetic (\texttt{scripts/verify\_zero\_float.py}, zero floating-point operations) proves $W_{B_5}(3) = -101{,}501{,}248{,}020{,}480 < 0$ for $B_5 = K_6 \vee K_6$ ($d = 11$, $D = 10$, $|E| = 30$), $W_{B_6}(3) = -9944066824679909376 < 0$ ($d = 13$), and $W_{G_6}(1) < 0$ ($d = 24$, $D = 23$, $17$-regular, vertex-transitive, $12$-connected), giving unconditional instability certificates for $B_5$, $B_6$, and $G_6$, alongside exact rational Routh first-column checks, exact facet-point counts for small $(q, m)$, and exact $h^*$ nonnegativity and Ehrhart positivity for $B_2$ to $B_{25}$ and $G_2$ to $G_{20}$. A pure-\texttt{Init} Lean~4.36.0 module (\texttt{lean/EdgeStability.lean}) kernel-checks $33$ audited declarations covering those three Wronskian witnesses, concrete $h^*$ and Ehrhart-positivity facts, $B_2$ facet counts for $m \le 3$, and three small integer lemmas (without formalizing the asymptotic analysis, the Farkas proof, or the complex-analytic Wronskian implication). Finally, a $160$-digit \texttt{mpmath} script (\texttt{scripts/hp\_check.py}) provides high-precision numerical cross-checks (not proofs of exactness), locating the right-half-plane conjugate pair of $B_5$ near $0.04886124 \pm 1.76710675i$ and that of $G_6$ near $0.04379081 \pm 1.00667023i$.
+Exact integer arithmetic (\texttt{scripts/verify\_zero\_float.py}, zero floating-point operations) proves $W_{B_5}(3) = -101{,}501{,}248{,}020{,}480 < 0$ ($d = 11$), $W_{B_6}(3) = -9{,}944{,}066{,}824{,}679{,}909{,}376 < 0$ ($d = 13$), and $W_{G_6}(1) < 0$ ($d = 24$, vertex-transitive, $17$-regular, $12$-connected), certifying strict right-half-plane roots for $B_5$, $B_6$, and $G_6$. A pure-\texttt{Init} Lean~4.36.0 module (\texttt{lean/EdgeStability.lean}) audits $33$ declarations covering these witnesses, concrete $h^*$ and Ehrhart-positivity facts, $B_2$ counts for $m \le 3$, and four small integer lemmas (without formalizing the asymptotic analysis, Farkas proof, or complex-analytic Wronskian implication). High-precision $160$-digit \texttt{mpmath} checks (\texttt{scripts/hp\_check.py}) serve strictly as numerical cross-checks.
 \end{abstract}
 
 \maketitle
@@ -59,7 +59,7 @@ where $\{e_v : v \in V\}$ is the standard basis of $\mathbb{R}^V$. If $G$ is con
 \]
 where $h^*(\mathcal{P}_G; t) = \sum_{j=0}^{D} h_j^* t^j$ is the $h^*$-polynomial of $\mathcal{P}_G$, with nonnegative integer coefficients by Stanley's nonnegativity theorem~\cite{Stanley1980}.
 
-A polynomial $f \in \mathbb{C}[z]$ is called \emph{stable} (or Hurwitz stable) if every root $z \in \mathbb{C}$ of $f$ satisfies $\RePart(z) < 0$. Motivated by the strip conjecture $-D \le \RePart(z) \le D - 1$ of Beck, De Loera, Develin, Pfeifle, and Stanley~\cite{BDDPS2005}, Matsui, Higashitani, Nagazawa, Ohsugi, and Hibi~\cite{Matsui2011} computed the Ehrhart polynomials and roots of $\mathcal{P}_G$ for all $273{,}192$ connected simple graphs of orders $2 \le d \le 9$ (including the $261{,}080$ of order $d = 9$). They observed that all roots lie in the open left half-plane, with closest points to the imaginary axis approximately $-0.583002 \pm 0.645775i$ at $d = 7$, $-0.213574 \pm 2.469065i$ at $d = 8$, and $-0.001610 \pm 2.324505i$ at $d = 9$. They also proved analytically that $i(\mathcal{P}_{K_d}, z)$ is stable for every complete graph $K_d$. This led them to pose the following open question (\cite[Question~\texttt{q:leftplane}, Section~2.1]{Matsui2011}):
+A polynomial $f \in \mathbb{C}[z]$ is called \emph{stable} (or Hurwitz stable) if every root $z \in \mathbb{C}$ of $f$ satisfies $\RePart(z) < 0$. Motivated by the strip conjecture $-D \le \RePart(z) \le D - 1$ of Beck, De Loera, Develin, Pfeifle, and Stanley~\cite{BDDPS2005}, Matsui, Higashitani, Nagazawa, Ohsugi, and Hibi~\cite{Matsui2011} computed the Ehrhart polynomials and roots of $\mathcal{P}_G$ for all $273{,}192$ connected simple graphs of orders $2 \le d \le 9$ (including the $261{,}080$ of order $d = 9$). They observed that all roots lie in the open left half-plane, with closest points to the imaginary axis approximately $-0.583002 \pm 0.645775i$ at $d = 7$, $-0.213574 \pm 2.469065i$ at $d = 8$, and $-0.001610 \pm 2.324505i$ at $d = 9$. They also proved analytically that $i(\mathcal{P}_{K_d}, z)$ is stable for every complete graph $K_d$. This led them to pose the following open question (\cite[Section~1.1, Question~1.1]{Matsui2011}; label \texttt{q:leftplane} in arXiv:1003.5444v2):
 
 \medskip
 \noindent\textbf{Question (Matsui et al., 2011).} \emph{For any $d$ and any connected simple graph $G$ of order $d$, is $i(\mathcal{P}_G, m)$ always a stable polynomial?}
@@ -70,7 +70,7 @@ In this paper we give a complete analytical negative resolution of this question
 \begin{definition}\label{def:families}
 For every integer $q \ge 2$, define two connected non-bipartite simple graphs:
 \begin{enumerate}
-  \item The \emph{clique-bowtie} $B_q := K_{q+1} \vee K_{q+1}$, obtained from two copies of $K_{q+1}$ identified at a single cut-vertex $v_0$. Its vertex set partitions as $V(B_q) = A \sqcup B \sqcup \{v_0\}$ with $|A| = |B| = q$, so $d = |V(B_q)| = 2q + 1$, $|E(B_q)| = q(q+1)$, $\dim \mathcal{P}_{B_q} = 2q$, and vertex connectivity $\kappa(B_q) = 1$.
+  \item The \emph{clique-bowtie} $B_q := K_{q+1} \vee K_{q+1}$, where $\vee$ here denotes vertex-gluing (wedge/coalescence) of two copies of $K_{q+1}$ at a single cut-vertex $v_0$ (not the graph join). Its vertex set partitions as $V(B_q) = A \sqcup B \sqcup \{v_0\}$ with $|A| = |B| = q$, so $d = |V(B_q)| = 2q + 1$, $|E(B_q)| = q(q+1)$, $\dim \mathcal{P}_{B_q} = 2q$, and vertex connectivity $\kappa(B_q) = 1$.
   \item The \emph{double-hole graph} $G_q := K_{4q} \setminus (K_{q,q}^{(A)} \sqcup K_{q,q}^{(B)})$, whose vertex set partitions as $V(G_q) = A_1 \sqcup A_2 \sqcup B_1 \sqcup B_2$ with $|A_1| = |A_2| = |B_1| = |B_2| = q$, omitting precisely the edges between $A_1$ and $A_2$ and between $B_1$ and $B_2$. Then $d = |V(G_q)| = 4q$, every vertex has degree $3q - 1$, $|E(G_q)| = 2q(3q - 1)$, and $\dim \mathcal{P}_{G_q} = 4q - 1$.
 \end{enumerate}
 \end{definition}
@@ -116,12 +116,12 @@ The Ehrhart polynomials of $\mathcal{P}_{B_5}$ ($d = 11$, $D = 10$, $|E| = 30$),
 \end{align*}
 \end{theorem}
 
-\section{Exact Facet Characterization}
+\section{Exact Inequality Description}
 
 We begin with a short, self-contained proof of the linear-inequality description of $m\mathcal{P}_G$ for any simple graph $G$.
 
-\begin{proposition}[Independent-set facet characterization]\label{prop:facets}
-Let $G = (V, E)$ be a simple graph and let $m \ge 0$ be a real number. A point $x \in \mathbb{R}^V$ belongs to $m\mathcal{P}_G$ if and only if
+\begin{proposition}[Independent-set inequality description]\label{prop:facets}
+Let $G = (V, E)$ be a simple graph with $E \ne \varnothing$ and let $m \ge 0$ be a real number. A point $x \in \mathbb{R}^V$ belongs to $m\mathcal{P}_G$ if and only if
 \begin{equation}\label{eq:facets-gen}
   x_v \ge 0 \ (\forall v \in V), \quad \sum_{v \in V} x_v = 2m, \quad \sum_{v \in I} x_v \le \sum_{v \in N_G(I)} x_v \ (\forall \text{ independent } I \subseteq V),
 \end{equation}
@@ -129,7 +129,7 @@ where $N_G(I) := \{w \in V : \exists u \in I \text{ with } \{u, w\} \in E\}$ den
 \end{proposition}
 
 \begin{proof}
-For $m = 0$, both sides reduce to $\{0\}$. Assume $m > 0$.
+Since $E \ne \varnothing$, $\mathcal{P}_G$ is nonempty, so for $m = 0$ both sides reduce to $\{0\}$. Assume $m > 0$.
 
 (\emph{Necessity.}) Let $e = \{u, v\} \in E$ and let $I \subseteq V$ be independent. Then $|e \cap I| \le 1$; if $|e \cap I| = 1$, then the other endpoint belongs to $N_G(I)$, so $|e \cap I| \le |e \cap N_G(I)|$. Since the vertex $e_u + e_v$ satisfies $x \ge 0$ and $\sum_v x_v = 2$, every convex combination scaled by $m$ satisfies~\eqref{eq:facets-gen}.
 
@@ -150,7 +150,7 @@ On the other hand, every real number $r$ satisfies $r = \int_0^\infty (\mathbf{1
 contradicting $c^\top x < 0$.
 \end{proof}
 
-Applying Proposition~\ref{prop:facets} to $B_q$ and $G_q$ immediately yields their explicit lattice-point descriptions. For any subset $X \subseteq V$, write $S_X := \sum_{v \in X} x_v$.
+Note that~\eqref{eq:facets-gen} is a valid inequality description rather than a minimal facet list: for example, in $B_2$ ($\dim \mathcal{P}_{B_2} = 4$), the face $\{x_{v_0} = 0\}$ is the $1$-dimensional segment joining the two peripheral edge vectors, not a facet. Applying Proposition~\ref{prop:facets} to $B_q$ and $G_q$ immediately yields their explicit lattice-point descriptions. For any subset $X \subseteq V$, write $S_X := \sum_{v \in X} x_v$.
 
 \begin{corollary}\label{cor:bq-gq-facets}
 Let $q \ge 2$ and $m \in \mathbb{Z}_{\ge 0}$, and let $S_0^G(m) := \{x \in \mathbb{Z}_{\ge 0}^{V(G)} : \sum_{v \in V(G)} x_v = 2m\}$.
@@ -190,7 +190,7 @@ We treat both families simultaneously by defining the bad events inside $S_0(m)$
 Here $c = 1$ ($C = \{v_0\}$) for $B_q$, and $c = 2q$ ($C = B$ for the pair $(A_1, A_2)$, or $C = A$ for the pair $(B_1, B_2)$) for $G_q$. Note that $S_X + S_Y + S_C = 2m$.
 
 \begin{lemma}[Disjointness and exact pair difference]\label{lem:disjoint-pair}
-Let $q \ge 2$, $c \ge 1$, and $m \ge 0$, and let $S_0(m) := \{x \in \mathbb{Z}_{\ge 0}^{2q + c} : \sum_v x_v = 2m\}$.
+Let $q \ge 2$, $c \ge 1$, and $m \in \mathbb{Z}_{\ge 0}$, and let $S_0(m) := \{x \in \mathbb{Z}_{\ge 0}^{2q + c} : \sum_v x_v = 2m\}$.
 \begin{enumerate}
   \item The events $\{U_u\}_{u \in X}$ are pairwise disjoint, and the events $\{W_w\}_{w \in Y}$ are pairwise disjoint.
   \item For every $(u, w) \in X \times Y$, the set $Q_{u,w} := P_{u,w} \setminus (U_u \cup W_w)$ is disjoint from $\bigcup_{u' \in X} U_{u'} \cup \bigcup_{w' \in Y} W_{w'}$. Moreover, the sets $\{Q_{u,w}\}_{(u,w) \in X \times Y}$ are pairwise disjoint, and the sets $\{U_u \cap W_w\}_{(u,w) \in X \times Y}$ are pairwise disjoint.
@@ -292,7 +292,7 @@ For any integers $D > q \ge 2$ and any $z \in \mathbb{C}$, define the polynomial
 \[
   F_q^{(D)}(z) := \sum_{j = 1}^{\lfloor (q + 2)/2 \rfloor} \binom{q + 1}{2j - 1} \binom{z + D - j}{D},
 \]
-where $\binom{\alpha}{n} := \frac{1}{n!} \prod_{i=0}^{n-1} (\alpha - i)$. By Lemma~\ref{lem:single-gf}, $F_q^{(D)}(m) = |U_u(m)|$ for every integer $m \ge 0$; hence, by Theorem~\ref{thm:hstar}, as polynomials in $z \in \mathbb{C}$,
+where $\binom{\alpha}{n} := \frac{1}{n!} \prod_{i=0}^{n-1} (\alpha - i)$. Whenever $D \ge 2q$ (so $c := D - 2q + 1 \ge 1$), Lemma~\ref{lem:single-gf} gives $F_q^{(D)}(m) = |U_u(m)|$ for every integer $m \ge 0$; in particular, applying Theorem~\ref{thm:hstar} for $D = 2q$ and $D = 4q - 1$ gives, as polynomials in $z \in \mathbb{C}$,
 \begin{align}
   i(\mathcal{P}_{B_q}, z) &= \binom{2q + 2z}{2q} - 2q\, F_q^{(2q)}(z) + (q^2 - 1)\binom{z + 2q - 1}{2q}, \label{eq:poly-bq} \\
   i(\mathcal{P}_{G_q}, z) &= \binom{4q - 1 + 2z}{4q - 1} - 4q\, F_q^{(4q - 1)}(z) + 2q^2 \binom{z + 4q - 2}{4q - 1} - 2q^2(2q - 1)\binom{z + 4q - 3}{4q - 1}. \label{eq:poly-gq}
@@ -367,10 +367,10 @@ since $2D_q - q \le (2c - 1)q \le 7q$. By~\eqref{eq:binom-poly-bound}, the contr
 
 For the first expectation, let $m_q := \lceil q^{3/4} \rceil$ and $\mathcal{E}_q := \{|X_q - a_q| < m_q\}$. For $q$ large enough that $m_q \le a_q$:
 \begin{itemize}
-  \item $X_q \ge a_q + m_q \iff \operatorname{Bin}(2a_q + m_q - 1, 1/2) \le a_q - 1$, so Hoeffding gives $\mathbb{P}(X_q \ge a_q + m_q) \le \exp\!\left(-\frac{(m_q + 1)^2}{2(2a_q + m_q - 1)}\right) \le e^{-\kappa_1 q^{1/2}}$;
-  \item $X_q \le a_q - m_q \iff \operatorname{Bin}(2a_q - m_q, 1/2) \ge a_q$, so Hoeffding gives $\mathbb{P}(X_q \le a_q - m_q) \le \exp\!\left(-\frac{m_q^2}{2(2a_q - m_q)}\right) \le e^{-\kappa_2 q^{1/2}}$,
+  \item $X_q \ge a_q + m_q \iff \operatorname{Bin}(2a_q + m_q - 1, 1/2) \le a_q - 1$, so Hoeffding gives $\mathbb{P}(X_q \ge a_q + m_q) \le \exp\!\left(-\frac{(m_q + 1)^2}{2(2a_q + m_q - 1)}\right) \le e^{-q^{1/2}/18}$ (using $a_q \le 3q$, $m_q \le a_q \implies 2a_q + m_q - 1 \le 9q$, and $(m_q + 1)^2 > q^{3/2}$);
+  \item $X_q \le a_q - m_q \iff \operatorname{Bin}(2a_q - m_q, 1/2) \ge a_q$, so Hoeffding gives $\mathbb{P}(X_q \le a_q - m_q) \le \exp\!\left(-\frac{m_q^2}{2(2a_q - m_q)}\right) \le e^{-q^{1/2}/12}$ (using $2a_q - m_q \le 2a_q \le 6q$ and $m_q^2 \ge q^{3/2}$).
 \end{itemize}
-for constants $\kappa_1, \kappa_2 > 0$ depending only on $c$. By~\eqref{eq:binom-poly-bound}, the contribution of $\mathcal{E}_q^c$ to $q^{1 - 2z} F_q^{(D_q)}(z)$ is bounded uniformly on $K$ by $q^{1 - 2\sigma_K}(D_q + 1)^{M_K}(e^{-\kappa_1 q^{1/2}} + e^{-\kappa_2 q^{1/2}}) \to 0$.
+By~\eqref{eq:binom-poly-bound}, the contribution of $\mathcal{E}_q^c$ to $q^{1 - 2z} F_q^{(D_q)}(z)$ is bounded uniformly on $K$ by $q^{1 - 2\sigma_K}(D_q + 1)^{M_K}(e^{-q^{1/2}/18} + e^{-q^{1/2}/12}) \to 0$.
 
 On $\mathcal{E}_q$, the integer $r := D_q - X_q = q - (X_q - a_q)$ satisfies $|r/q - 1| \le m_q/q = O(q^{-1/4})$. By Stirling's formula,
 \[
@@ -403,7 +403,7 @@ Now let $h(z) := 4^z - 4z$. For each integer $k \ge 1$, set
 \[
   y_k := \frac{(2k + 1/2)\pi}{\ln 4}, \qquad x_k := 1 + \frac{\ln y_k}{\ln 4}, \qquad w_k := x_k + i y_k,
 \]
-so $4^{w_k - 1} = i y_k$. For any $\delta \in \mathbb{C}$ with $|\delta| = 1/4$, we have $h(w_k + \delta) = 4 i y_k (e^{\delta \ln 4} - 1) - 4(x_k + \delta)$. Since $|u| := |\delta \ln 4| = (\ln 4)/4 < 1/2$, we have $|e^u - 1| \ge |u| - \sum_{n=2}^{\infty} |u|^n / n! \ge |u| - |u|^2 > |u|/2$, hence $|4 i y_k (e^{\delta \ln 4} - 1)| > \frac{\ln 4}{2} y_k$, whereas $|4(x_k + \delta)| \le 4(x_k + 1/4) = O(\ln y_k) = o(y_k)$. For all sufficiently large $k$, Rouch\'e's theorem implies that $h$ has the same number of zeros (with multiplicity) in $B_k := \{z : |z - w_k| < 1/4\}$ as $g_k(z) := 4 i y_k (e^{(z - w_k)\ln 4} - 1)$. Since $2\pi / \ln 4 > 4.5 > 1/4$, the only zero of $g_k$ in $B_k$ is the simple zero at $w_k$; thus $h$ has a unique simple zero $z_k^* \in B_k$.
+so $4^{w_k - 1} = i y_k$. For any $\delta \in \mathbb{C}$ with $|\delta| = 1/4$, we have $h(w_k + \delta) = 4 i y_k (e^{\delta \ln 4} - 1) - 4(x_k + \delta)$. Since $|u| := |\delta \ln 4| = (\ln 4)/4 < 1/2$ and $(k + 2)! \ge 2^{k+1}$ for all $k \ge 0$, we have $\sum_{n=2}^{\infty} |u|^n / n! \le |u|^2 \sum_{k=0}^{\infty} 2^{-(2k+1)} = \frac{2}{3}|u|^2 < |u|^2$, so $|e^u - 1| \ge |u| - |u|^2 > |u|/2$, hence $|4 i y_k (e^{\delta \ln 4} - 1)| > \frac{\ln 4}{2} y_k$, whereas $|4(x_k + \delta)| \le 4(x_k + 1/4) = O(\ln y_k) = o(y_k)$. For all sufficiently large $k$, Rouch\'e's theorem implies that $h$ has the same number of zeros (with multiplicity) in $B_k := \{z : |z - w_k| < 1/4\}$ as $g_k(z) := 4 i y_k (e^{(z - w_k)\ln 4} - 1)$. Since $2\pi / \ln 4 > 4.5 > 1/4$, the only zero of $g_k$ in $B_k$ is the simple zero at $w_k$; thus $h$ has a unique simple zero $z_k^* \in B_k$.
 
 For large $k$, the closed disks $\overline{B_k}$ are pairwise disjoint subsets of $\{\RePart(z) > 1\}$ with $\RePart(z) > x_k - 1/4 \to +\infty$ on $B_k$. Because $1/\Gamma(2z + 1)$ is entire and zero-free on $\{\RePart(z) > 1\}$, $f_B(z) := (4^z - 4z)/\Gamma(2z + 1)$ has a unique simple zero in each $B_k$ and does not vanish on $\partial B_k$. By Hurwitz's theorem applied to~\eqref{eq:lim-bq}, given any $M > 0$ and $N \ge 1$, selecting $N$ such disks contained in $\{\RePart(z) > M\}$ yields $q_0$ such that for all $q \ge q_0$, $i(\mathcal{P}_{B_q}, z)$ has a root in each selected disk.
 
@@ -417,7 +417,7 @@ Let $P \in \mathbb{R}[z]$ be a nonzero real polynomial of degree $D \ge 1$, and 
 \[
   W_P(t) := u_0(t)\bigl(v_0(t) + 2t\, v_0'(t)\bigr) - 2t\, u_0'(t)\, v_0(t).
 \]
-If $P$ is stable (all complex roots $r_1, \dots, r_D$ satisfy $\RePart(r_j) < 0$), then $W_P(t) > 0$ for every real number $t \ge 0$.
+If $P$ is stable (all complex roots $r_1, \dots, r_D$ satisfy $\RePart(r_j) < 0$), then $W_P(t) > 0$ for every real number $t \ge 0$. Conversely, if $W_P(t_0) < 0$ for some $t_0 \ge 0$, then $P$ has at least one root strictly in the open right half-plane $\{\RePart(z) > 0\}$.
 \end{lemma}
 
 \begin{proof}
@@ -433,7 +433,7 @@ Differentiating $P(iy) = U(y) + i V(y)$ gives $i P'(iy) = U'(y) + i V'(y)$, so $
   = \frac{\RePart\bigl((V'(y) - i U'(y))(U(y) - i V(y))\bigr)}{U(y)^2 + V(y)^2}
   = \frac{U(y) V'(y) - U'(y) V(y)}{U(y)^2 + V(y)^2}.
 \]
-Substituting $U'(y) = 2y\, u_0'(y^2)$ and $V'(y) = v_0(y^2) + 2y^2 v_0'(y^2)$ gives $U(y) V'(y) - U'(y) V(y) = W_P(y^2)$. Since $U(y)^2 + V(y)^2 > 0$, we obtain $W_P(y^2) > 0$ for all $y \in \mathbb{R}$.
+Substituting $U'(y) = 2y\, u_0'(y^2)$ and $V'(y) = v_0(y^2) + 2y^2 v_0'(y^2)$ gives $U(y) V'(y) - U'(y) V(y) = W_P(y^2)$. Since $U(y)^2 + V(y)^2 > 0$, we obtain $W_P(y^2) > 0$ for all $y \in \mathbb{R}$. For the converse, suppose $W_P(y_0^2) < 0$ with $y_0 = \sqrt{t_0} \ge 0$. Then $P(i y_0) \ne 0$ (because $U(y_0) = V(y_0) = 0$ would force $W_P(y_0^2) = 0$), so the same identity gives $\sum_{j=1}^D \frac{-\RePart(r_j)}{(-\RePart r_j)^2 + (y_0 - \ImPart r_j)^2} = \frac{W_P(y_0^2)}{U(y_0)^2 + V(y_0)^2} < 0$, which forces $\RePart(r_j) > 0$ for at least one $j$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:counterexamples}]
@@ -466,7 +466,7 @@ Tables~\ref{tab:bq} and~\ref{tab:gq} summarize exact invariants (from \texttt{sc
 
 \begin{table}[htbp]
 \centering
-\caption{Exact invariants and $160$-digit numerical rightmost roots for $B_q = K_{q+1} \vee K_{q+1}$ ($d = 2q+1$, $D = 2q$, $|E| = q(q+1)$). Normalized residuals are $< 10^{-135}$ for all rows. Exact rational Routh first-column negative indices are shown for $q \le 8$ (``none'' means all entries strictly positive).}
+\caption{Exact invariants and $160$-digit numerical rightmost roots for $B_q = K_{q+1} \vee K_{q+1}$ ($d = 2q+1$, $D = 2q$, $|E| = q(q+1)$). Normalized residuals $\max_r |P(r)| / \max_k |a_k|$ are $< 10^{-135}$ for all rows. Exact rational $0$-based Routh first-column negative indices are shown for $q \le 8$ (``none'' means all entries strictly positive).}
 \label{tab:bq}
 \small
 \begin{tabular}{rrrrrrrl}
@@ -492,7 +492,7 @@ $q$ & $d$ & $D$ & $|E|$ & $\#\mathrm{pos}$ & $\max \RePart(z)$ & $|\ImPart(z)|$ 
 
 \begin{table}[htbp]
 \centering
-\caption{Exact invariants and $160$-digit numerical rightmost roots for vertex-transitive, $(3q-1)$-regular, $2q$-connected graphs $G_q = K_{4q} \setminus 2K_{q,q}$ ($d = 4q$, $D = 4q-1$, $|E| = 2q(3q-1)$). Normalized residuals are $< 10^{-118}$ for all rows. Exact rational Routh negative indices are shown for $q \le 7$.}
+\caption{Exact invariants and $160$-digit numerical rightmost roots for vertex-transitive, $(3q-1)$-regular, $2q$-connected graphs $G_q = K_{4q} \setminus 2K_{q,q}$ ($d = 4q$, $D = 4q-1$, $|E| = 2q(3q-1)$). Normalized residuals $\max_r |P(r)| / \max_k |a_k|$ are $< 10^{-118}$ for all rows. Exact rational $0$-based Routh negative indices are shown for $q \le 7$.}
 \label{tab:gq}
 \small
 \begin{tabular}{rrrrrrrl}
@@ -529,7 +529,7 @@ $q$ & $d$ & $D$ & $|E|$ & $\#\mathrm{pos}$ & $\max \RePart(z)$ & $|\ImPart(z)|$ 
 \label{fig:roots}
 \end{figure}
 
-Table~\ref{tab:limit} lists numerical approximations to the first four simple zeros in $\{\RePart(z) > 1\}$ of the limiting functions $4^z - 4z$ and $16^z - 8z$ (which are exact halves of each other since $16^z - 8z = 4^{2z} - 4(2z)$). Note that the Rouch\'e argument in the proof of Theorem~\ref{thm:asymptotic} establishes the existence and simplicity of $z_k^*$ for all sufficiently large $k$, while the entries $k = 1, 2, 3, 4$ in Table~\ref{tab:limit} are obtained numerically at $160$ digits in \texttt{mpmath} (and are not asserted to exceed the asymptotic Rouch\'e threshold). While the first pair of right-half-plane roots seen in Tables~\ref{tab:bq} and~\ref{tab:gq} enters near $\RePart(z) = 1$, the zeros $z_k^*$ and $z_k^*/2$ diverge logarithmically in $k$ to $\RePart(z) = +\infty$.
+Table~\ref{tab:limit} lists numerical approximations to the first four simple zeros in $\{\RePart(z) > 1\}$ of the limiting functions $4^z - 4z$ and $16^z - 8z$ (which are exact halves of each other since $16^z - 8z = 4^{2z} - 4(2z)$). Note that the Rouch\'e argument in the proof of Theorem~\ref{thm:asymptotic} establishes the existence and simplicity of $z_k^*$ for all sufficiently large $k$, while the entries $k = 1, 2, 3, 4$ in Table~\ref{tab:limit} are obtained numerically at $160$ digits in \texttt{mpmath} (and are not asserted to exceed the asymptotic Rouch\'e threshold). Table~\ref{tab:limit} shows the upper-half-plane representatives (their complex conjugates are also zeros). Note that the first right-half-plane conjugate pairs seen in Tables~\ref{tab:bq} and~\ref{tab:gq} cross the imaginary axis at $B_5$ ($\RePart(z) \approx +0.04886124$) and $G_6$ ($\RePart(z) \approx +0.04379081$), lying outside the domain $\{\RePart(z) > 1\}$ of Theorem~\ref{thm:asymptotic}; accordingly, Theorem~\ref{thm:asymptotic} does not govern the limiting behavior of that particular pair, whereas the zeros $z_k^*$ and $z_k^*/2$ diverge logarithmically in $k$ to $\RePart(z) = +\infty$.
 
 \begin{table}[htbp]
 \centering
@@ -566,7 +566,7 @@ An AST test in \texttt{tests/test\_all.py} enforces zero floating-point literals
 \end{itemize}
 
 \subsection{Pure-\texttt{Init} Lean 4.36.0 Formalization}
-Built with \texttt{autoImplicit} and \texttt{relaxedAutoImplicit} disabled and \texttt{warningAsError} enabled, without Mathlib, \texttt{sorry}, custom axioms, or \texttt{native\_decide}, and re-checked via \texttt{leanchecker} with the \texttt{fresh} flag. This module formalizes concrete exact evaluations, the three integer Wronskian instability witnesses, $B_2$ facet enumeration at $m = 0, 1, 2, 3$, and four small integer lemmas; it does not formalize Proposition~\ref{prop:facets}, the general-$q$ proof of Theorem~\ref{thm:hstar}, Lemma~\ref{lem:wronskian} over $\mathbb{C}$, or Theorem~\ref{thm:asymptotic}. Table~\ref{tab:lean} lists all $33$ declarations audited by \texttt{lean/AuditAxioms.lean} verbatim (the file also defines one auxiliary lemma \texttt{B2\_facet\_m3\_parts} supporting \texttt{B2\_facet\_match\_m3}), together with their exact axiom sets (each a subset of $\{\texttt{propext}, \texttt{Quot.sound}\}$; \texttt{Classical.choice} is not used).
+Built with \texttt{autoImplicit} and \texttt{relaxedAutoImplicit} disabled and \texttt{warningAsError} enabled, without Mathlib, \texttt{sorry}, custom axioms, or \texttt{native\_decide}, and re-checked via \texttt{leanchecker} with the \texttt{fresh} flag. This module formalizes concrete exact evaluations, the three integer Wronskian instability witnesses (proving exact equality for $B_5$ and $B_6$, and strict negativity $< 0$ without a separate displayed equality theorem for $G_6$), $B_2$ inequality-description enumeration at $m = 0, 1, 2, 3$, and four small integer lemmas (\texttt{max\_sub\_max\_neg}, \texttt{not\_wronskian\_pos\_of\_witness}, and the elementary integer-algebraic ingredients \texttt{re\_logderiv\_num\_eq} and \texttt{stable\_factor\_re\_pos}); it does not formalize Proposition~\ref{prop:facets}, the general-$q$ proof of Theorem~\ref{thm:hstar}, the complex-analytic proof of Lemma~\ref{lem:wronskian}, or Theorem~\ref{thm:asymptotic}. Table~\ref{tab:lean} lists all $33$ declarations audited by \texttt{lean/AuditAxioms.lean} verbatim (the file also defines one auxiliary lemma \texttt{B2\_facet\_m3\_parts} supporting \texttt{B2\_facet\_match\_m3}), together with their exact axiom sets (each a subset of $\{\texttt{propext}, \texttt{Quot.sound}\}$; \texttt{Classical.choice} is not used).
 
 \begin{table}[htbp]
 \centering
