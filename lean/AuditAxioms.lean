@@ -1,0 +1,35 @@
+import EdgeStability
+
+#print axioms EdgeStability.max_sub_max_neg
+#print axioms EdgeStability.re_logderiv_num_eq
+#print axioms EdgeStability.stable_factor_re_pos
+#print axioms EdgeStability.not_wronskian_pos_of_witness
+#print axioms EdgeStability.B2_facet_match_m0
+#print axioms EdgeStability.B2_facet_match_m1
+#print axioms EdgeStability.B2_facet_match_m2
+#print axioms EdgeStability.B2_facet_match_m3
+#print axioms EdgeStability.hstar_B2_eq
+#print axioms EdgeStability.hstar_B3_eq
+#print axioms EdgeStability.hstar_B4_eq
+#print axioms EdgeStability.hstar_B5_eq
+#print axioms EdgeStability.vol_B5_eq
+#print axioms EdgeStability.edges_B5_eq
+#print axioms EdgeStability.const_B5_eq
+#print axioms EdgeStability.lead_B5_eq
+#print axioms EdgeStability.hstar_B2_to_B6_nonneg
+#print axioms EdgeStability.hstar_G2_to_G6_nonneg
+#print axioms EdgeStability.B5_ehrhart_coeffs_pos
+#print axioms EdgeStability.B6_ehrhart_coeffs_pos
+#print axioms EdgeStability.G6_ehrhart_coeffs_pos
+#print axioms EdgeStability.G6_edges_eq
+#print axioms EdgeStability.W_B5_at_0_pos
+#print axioms EdgeStability.W_B5_at_3_eq
+#print axioms EdgeStability.W_B5_at_3_neg
+#print axioms EdgeStability.not_stable_B5_cert
+#print axioms EdgeStability.W_B6_at_3_eq
+#print axioms EdgeStability.W_B6_at_3_neg
+#print axioms EdgeStability.not_stable_B6_cert
+#print axioms EdgeStability.W_G6_at_0_pos
+#print axioms EdgeStability.W_G6_at_1_neg
+#print axioms EdgeStability.not_stable_G6_cert
+#print axioms EdgeStability.bundled_instability_cert

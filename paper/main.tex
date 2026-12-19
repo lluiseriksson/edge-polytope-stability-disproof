@@ -1,0 +1,645 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=0.98in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\ImPart}{Im}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\cone}{cone}
+\DeclareMathOperator{\Aut}{Aut}
+
+\title[Unbounded Instability of Edge Polytope Ehrhart Polynomials]{Unbounded Right-Half-Plane Roots of Ehrhart Polynomials of Edge Polytopes}
+\author{Lluis Eriksson}
+\date{December 19, 2026}
+
+\emergencystretch=1.5em
+\begin{document}
+
+\begin{abstract}
+Matsui, Higashitani, Nagazawa, Ohsugi, and Hibi (\emph{J.~Algebraic Combin.}~\textbf{34}, 2011, Question~2.1; arXiv:1003.5444v2) verified by exhaustive computation that every connected simple graph of order $d \le 9$ has a Hurwitz-stable edge polytope Ehrhart polynomial $i(\mathcal{P}_G, m)$ (all roots satisfy $\RePart(z) < 0$), and asked whether $i(\mathcal{P}_G, m)$ is always stable for every $d$ and every connected simple graph $G$ of order $d$. We answer this question in the negative in a strong quantitative sense by analyzing two explicit infinite families: the clique-bowties $B_q := K_{q+1} \vee K_{q+1}$ of order $d = 2q+1$ and the vertex-transitive, $(3q-1)$-regular, $2q$-connected complements $G_q := K_{4q} \setminus (K_{q,q} \sqcup K_{q,q})$ of order $d = 4q$.
+
+Our purely analytical results establish: (1) an exact independent-set facet characterization of both polytopes via a layer-cake Farkas proof; (2) exact closed-form $h^*$-polynomials for all $q \ge 2$ via disjoint-event inclusion-exclusion and an elementary symmetry bijection; (3) the elementary Hermite-Biehler style necessary condition that a stable real polynomial satisfies $W(t) > 0$ for all $t \ge 0$, where $W$ is the real-imaginary Wronskian on the imaginary axis; and (4) the uniform asymptotic limits $q^{-2z} i(\mathcal{P}_{B_q}, z) \to (4^z - 4z)/\Gamma(2z+1)$ and $q^{-2z} i(\mathcal{P}_{G_q}, z) \to (16^z - 8z)/\Gamma(2z+1)$ on compact subsets of $\{\RePart(z) > 1\}$, proving via Rouch\'e's and Hurwitz's theorems that $\sup\{\RePart(z) : i(\mathcal{P}_G, z) = 0\} \to +\infty$ as $q \to \infty$ in both families, and that arbitrarily many roots lie in $\{\RePart(z) > M\}$ for every $M > 0$.
+
+These analytical results are paired with three distinct finite verification layers. Exact integer and rational arithmetic (\texttt{scripts/verify\_zero\_float.py}, zero floating-point operations) proves $W_{B_5}(3) = -101{,}501{,}248{,}020{,}480 < 0$ for $B_5 = K_6 \vee K_6$ ($d = 11$, $D = 10$, $|E| = 30$), $W_{B_6}(3) = -9944066824679909376 < 0$ ($d = 13$), and $W_{G_6}(1) < 0$ ($d = 24$, $D = 23$, $17$-regular, vertex-transitive, $12$-connected), giving unconditional instability certificates for $B_5$, $B_6$, and $G_6$, alongside exact rational Routh first-column checks, exact facet-point counts for small $(q, m)$, and exact $h^*$ nonnegativity and Ehrhart positivity for $B_2$ to $B_{25}$ and $G_2$ to $G_{20}$. A pure-\texttt{Init} Lean~4.36.0 module (\texttt{lean/EdgeStability.lean}) kernel-checks $33$ audited declarations covering those three Wronskian witnesses, concrete $h^*$ and Ehrhart-positivity facts, $B_2$ facet counts for $m \le 3$, and three small integer lemmas (without formalizing the asymptotic analysis, the Farkas proof, or the complex-analytic Wronskian implication). Finally, a $160$-digit \texttt{mpmath} script (\texttt{scripts/hp\_check.py}) provides high-precision numerical cross-checks (not proofs of exactness), locating the right-half-plane conjugate pair of $B_5$ near $0.04886124 \pm 1.76710675i$ and that of $G_6$ near $0.04379081 \pm 1.00667023i$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $G = (V, E)$ be a finite connected simple graph on $d = |V|$ vertices. The \emph{edge polytope} of $G$ is the lattice $0/1$-polytope
+\[
+  \mathcal{P}_G := \conv\{ e_u + e_v \in \mathbb{R}^V : \{u, v\} \in E \},
+\]
+where $\{e_v : v \in V\}$ is the standard basis of $\mathbb{R}^V$. If $G$ is connected and non-bipartite, then $\dim \mathcal{P}_G = d - 1$ (see, e.g., Ohsugi and Hibi~\cite{OhsugiHibi1998}). For every integer $m \ge 0$, the Ehrhart function $i(\mathcal{P}_G, m) := |m \mathcal{P}_G \cap \mathbb{Z}^V|$ agrees with a polynomial of degree $D := \dim \mathcal{P}_G$ in $m$, whose generating function has the form
+\[
+  \sum_{m = 0}^{\infty} i(\mathcal{P}_G, m)\, t^m = \frac{h^*(\mathcal{P}_G; t)}{(1 - t)^{D + 1}},
+\]
+where $h^*(\mathcal{P}_G; t) = \sum_{j=0}^{D} h_j^* t^j$ is the $h^*$-polynomial of $\mathcal{P}_G$, with nonnegative integer coefficients by Stanley's nonnegativity theorem~\cite{Stanley1980}.
+
+A polynomial $f \in \mathbb{C}[z]$ is called \emph{stable} (or Hurwitz stable) if every root $z \in \mathbb{C}$ of $f$ satisfies $\RePart(z) < 0$. Motivated by the strip conjecture $-D \le \RePart(z) \le D - 1$ of Beck, De Loera, Develin, Pfeifle, and Stanley~\cite{BDDPS2005}, Matsui, Higashitani, Nagazawa, Ohsugi, and Hibi~\cite{Matsui2011} computed the Ehrhart polynomials and roots of $\mathcal{P}_G$ for all $261{,}080$ connected simple graphs of order $d \le 9$. They observed that all roots lie in the open left half-plane, with closest points to the imaginary axis approximately $-0.583002 \pm 0.645775i$ at $d = 7$, $-0.213574 \pm 2.469065i$ at $d = 8$, and $-0.001610 \pm 2.324505i$ at $d = 9$. They also proved analytically that $i(\mathcal{P}_{K_d}, z)$ is stable for every complete graph $K_d$. This led them to pose the following open question (\cite[Question~\texttt{q:leftplane}, Section~2.1]{Matsui2011}):
+
+\medskip
+\noindent\textbf{Question (Matsui et al., 2011).} \emph{For any $d$ and any connected simple graph $G$ of order $d$, is $i(\mathcal{P}_G, m)$ always a stable polynomial?}
+\medskip
+
+In this paper we resolve this question in the negative and show that the failure is unbounded in the open right half-plane, even under strong symmetry and connectivity assumptions.
+
+\begin{definition}\label{def:families}
+For every integer $q \ge 2$, define two connected non-bipartite simple graphs:
+\begin{enumerate}
+  \item The \emph{clique-bowtie} $B_q := K_{q+1} \vee K_{q+1}$, obtained from two copies of $K_{q+1}$ identified at a single cut-vertex $v_0$. Its vertex set partitions as $V(B_q) = A \sqcup B \sqcup \{v_0\}$ with $|A| = |B| = q$, so $d = |V(B_q)| = 2q + 1$, $|E(B_q)| = q(q+1)$, $\dim \mathcal{P}_{B_q} = 2q$, and vertex connectivity $\kappa(B_q) = 1$.
+  \item The \emph{double-hole graph} $G_q := K_{4q} \setminus (K_{q,q}^{(A)} \sqcup K_{q,q}^{(B)})$, whose vertex set partitions as $V(G_q) = A_1 \sqcup A_2 \sqcup B_1 \sqcup B_2$ with $|A_1| = |A_2| = |B_1| = |B_2| = q$, omitting precisely the edges between $A_1$ and $A_2$ and between $B_1$ and $B_2$. Then $d = |V(G_q)| = 4q$, every vertex has degree $3q - 1$, $|E(G_q)| = 2q(3q - 1)$, and $\dim \mathcal{P}_{G_q} = 4q - 1$.
+\end{enumerate}
+\end{definition}
+
+Note that $G_q$ is vertex-transitive (its automorphism group contains $(S_q \wr S_2) \wr S_2$, acting transitively on $V(G_q)$), $(3q-1)$-regular, and exactly $2q$-connected: deleting $B_1 \cup B_2$ disconnects $A_1$ from $A_2$, so $\kappa(G_q) \le 2q$, whereas deleting any set $S$ with $|S| < 2q$ leaves at least one vertex in $A_1 \cup A_2$ and at least one vertex in $B_1 \cup B_2$, and since every vertex in $A_1 \cup A_2$ is adjacent to every vertex in $B_1 \cup B_2$, the graph $G_q - S$ is connected of diameter at most $2$.
+
+\begin{remark}[Scope and normality]
+We do not claim that $d = 11$ is the globally smallest order of a counterexample across all connected simple graphs, because we do not exhaustively examine all connected simple graphs of order $10$. Our counterexample $B_5 = K_6 \vee K_6$ has order $d = 11$, just two vertices above the exhaustive $d \le 9$ verification of~\cite{Matsui2011}. Moreover, for every $q \ge 3$, both $B_q$ and $G_q$ fail the Ohsugi-Hibi odd-cycle condition~\cite{OhsugiHibi1998} (two vertex-disjoint triangles lie in $A$ and $B$ for $B_q$, and in $A_1$ and $A_2$ for $G_q$, with no edge joining them), so their edge polytopes are non-normal. The question in~\cite{Matsui2011} imposes no normality hypothesis on $G$.
+\end{remark}
+
+\section{Main Results}
+
+Our main theorems are completely analytical and hold for all $q \ge 2$ unless stated otherwise.
+
+\begin{theorem}[Closed-form $h^*$-polynomials]\label{thm:hstar}
+For every integer $q \ge 2$, the $h^*$-polynomials of $\mathcal{P}_{B_q}$ (dimension $2q$) and $\mathcal{P}_{G_q}$ (dimension $4q - 1$) are given by
+\begin{align}
+  h^*(\mathcal{P}_{B_q}; t) &= \sum_{j = 0}^{q} \binom{2q + 1}{2j} t^j - 2q \sum_{j = 1}^{\lfloor (q + 2)/2 \rfloor} \binom{q + 1}{2j - 1} t^j + (q^2 - 1)\, t, \label{eq:hstar-bq} \\
+  h^*(\mathcal{P}_{G_q}; t) &= \sum_{j = 0}^{2q} \binom{4q}{2j} t^j - 4q \sum_{j = 1}^{\lfloor (q + 2)/2 \rfloor} \binom{q + 1}{2j - 1} t^j + 2q^2 t \bigl(1 - (2q - 1)t\bigr). \label{eq:hstar-gq}
+\end{align}
+\end{theorem}
+
+\begin{theorem}[Asymptotic limits and unbounded instability]\label{thm:asymptotic}
+For every compact subset $K \subset \{z \in \mathbb{C} : \RePart(z) > 1\}$,
+\begin{align}
+  \lim_{q \to \infty} \frac{i(\mathcal{P}_{B_q}, z)}{q^{2z}} &= \frac{4^z - 4z}{\Gamma(2z + 1)}, \label{eq:lim-bq} \\
+  \lim_{q \to \infty} \frac{i(\mathcal{P}_{G_q}, z)}{q^{2z}} &= \frac{16^z - 8z}{\Gamma(2z + 1)}, \label{eq:lim-gq}
+\end{align}
+uniformly for $z \in K$. Consequently, for both families $\mathcal{F} \in \{\{B_q\}, \{G_q\}\}$:
+\begin{enumerate}
+  \item $\sup\{\RePart(z) : i(\mathcal{P}_G, z) = 0\} \to +\infty$ as $q \to \infty$;
+  \item for every $M > 0$ and every positive integer $N$, there exists $q_0$ such that for all $q \ge q_0$, the Ehrhart polynomial $i(\mathcal{P}_G, z)$ has at least $N$ distinct roots in $\{z \in \mathbb{C} : \RePart(z) > M\}$.
+\end{enumerate}
+In particular, stability fails even among vertex-transitive, regular, arbitrarily highly vertex-connected simple graphs.
+\end{theorem}
+
+\begin{theorem}[Small explicit counterexamples]\label{thm:counterexamples}
+The Ehrhart polynomials of $\mathcal{P}_{B_5}$ ($d = 11$, $D = 10$, $|E| = 30$), $\mathcal{P}_{B_6}$ ($d = 13$, $D = 12$, $|E| = 42$), and $\mathcal{P}_{G_6}$ ($d = 24$, $D = 23$, $|E| = 204$, $17$-regular, vertex-transitive, $12$-connected) are not stable. Specifically, writing $P_G(z) := D!\, i(\mathcal{P}_G, z) \in \mathbb{Z}[z]$ and $W_G(t)$ for the Wronskian polynomial of Lemma~\ref{lem:wronskian}, exact integer arithmetic (verified independently by \texttt{scripts/verify\_zero\_float.py} and the pure-\texttt{Init} Lean~4.36.0 proof in \texttt{lean/EdgeStability.lean}) yields
+\begin{align*}
+  W_{B_5}(3) &= -101{,}501{,}248{,}020{,}480 < 0, \\
+  W_{B_6}(3) &= -9{,}944{,}066{,}824{,}679{,}909{,}376 < 0, \\
+  W_{G_6}(1) &= -2{,}535{,}624{,}281{,}561{,}939{,}328{,}568{,}498{,}931{,}838{,}509{,}184{,}000{,}000{,}000 < 0.
+\end{align*}
+\end{theorem}
+
+\section{Exact Facet Characterization}
+
+We begin with a short, self-contained proof of the linear-inequality description of $m\mathcal{P}_G$ for any simple graph $G$.
+
+\begin{proposition}[Independent-set facet characterization]\label{prop:facets}
+Let $G = (V, E)$ be a simple graph and let $m \ge 0$ be a real number. A point $x \in \mathbb{R}^V$ belongs to $m\mathcal{P}_G$ if and only if
+\begin{equation}\label{eq:facets-gen}
+  x_v \ge 0 \ (\forall v \in V), \quad \sum_{v \in V} x_v = 2m, \quad \sum_{v \in I} x_v \le \sum_{v \in N_G(I)} x_v \ (\forall \text{ independent } I \subseteq V),
+\end{equation}
+where $N_G(I) := \{w \in V : \exists u \in I \text{ with } \{u, w\} \in E\}$ denotes the open neighborhood of $I$.
+\end{proposition}
+
+\begin{proof}
+For $m = 0$, both sides reduce to $\{0\}$. Assume $m > 0$.
+
+(\emph{Necessity.}) Let $e = \{u, v\} \in E$ and let $I \subseteq V$ be independent. Then $|e \cap I| \le 1$; if $|e \cap I| = 1$, then the other endpoint belongs to $N_G(I)$, so $|e \cap I| \le |e \cap N_G(I)|$. Since the vertex $e_u + e_v$ satisfies $x \ge 0$ and $\sum_v x_v = 2$, every convex combination scaled by $m$ satisfies~\eqref{eq:facets-gen}.
+
+(\emph{Sufficiency.}) Suppose $x$ satisfies~\eqref{eq:facets-gen}. Any conic representation $x = \sum_{e = \{u,v\} \in E} w_e (e_u + e_v)$ with $w_e \ge 0$ satisfies $2 \sum_{e \in E} w_e = \sum_{v \in V} x_v = 2m$, so $\sum_{e \in E} w_e = m$ automatically and $x \in m\mathcal{P}_G$. Thus it suffices to show $x \in \cone\{e_u + e_v : \{u, v\} \in E\}$.
+
+Suppose for contradiction that $x$ does not lie in this cone. By Farkas' lemma, there exists $c \in \mathbb{R}^V$ such that $c_u + c_v \ge 0$ for all $\{u, v\} \in E$ and $c^\top x < 0$. For every $\lambda > 0$, define
+\[
+  I_\lambda := \{v \in V : c_v \le -\lambda\}, \qquad P_\lambda := \{v \in V : c_v \ge \lambda\}.
+\]
+If $u, v \in I_\lambda$, then $c_u + c_v \le -2\lambda < 0$, so $\{u, v\} \notin E$; hence $I_\lambda$ is an independent set. If $w \in N_G(I_\lambda)$, pick $u \in I_\lambda$ with $\{u, w\} \in E$; then $c_w \ge -c_u \ge \lambda$, so $N_G(I_\lambda) \subseteq P_\lambda$. Since $x \ge 0$, assumption~\eqref{eq:facets-gen} gives
+\[
+  \sum_{v \in P_\lambda} x_v - \sum_{v \in I_\lambda} x_v \ge \sum_{v \in N_G(I_\lambda)} x_v - \sum_{v \in I_\lambda} x_v \ge 0 \qquad (\forall \lambda > 0).
+\]
+On the other hand, every real number $r$ satisfies $r = \int_0^\infty (\mathbf{1}_{r \ge \lambda} - \mathbf{1}_{r \le -\lambda})\, d\lambda$. Summing over the finite set $V$ gives
+\[
+  c^\top x = \int_0^\infty \left(\sum_{v \in P_\lambda} x_v - \sum_{v \in I_\lambda} x_v\right) d\lambda \ge 0,
+\]
+contradicting $c^\top x < 0$.
+\end{proof}
+
+Applying Proposition~\ref{prop:facets} to $B_q$ and $G_q$ immediately yields their explicit lattice-point descriptions. For any subset $X \subseteq V$, write $S_X := \sum_{v \in X} x_v$.
+
+\begin{corollary}\label{cor:bq-gq-facets}
+Let $q \ge 2$ and $m \in \mathbb{Z}_{\ge 0}$, and let $S_0^G(m) := \{x \in \mathbb{Z}_{\ge 0}^{V(G)} : \sum_{v \in V(G)} x_v = 2m\}$.
+\begin{enumerate}
+  \item For $B_q$ ($V = A \sqcup B \sqcup \{v_0\}$, $z := x_{v_0}$), a point $x \in S_0^{B_q}(m)$ lies in $m\mathcal{P}_{B_q}$ if and only if
+  \begin{equation}\label{eq:bq-ineq}
+    \begin{aligned}
+      z &\le m, & 2x_u + S_B &\le 2m \ (\forall u \in A), \\
+      x_u + x_w &\le m \ (\forall u \in A, w \in B), & 2x_w + S_A &\le 2m \ (\forall w \in B).
+    \end{aligned}
+  \end{equation}
+  \item For $G_q$ ($V = A_1 \sqcup A_2 \sqcup B_1 \sqcup B_2$), a point $x \in S_0^{G_q}(m)$ lies in $m\mathcal{P}_{G_q}$ if and only if
+  \begin{equation}\label{eq:gq-ineq}
+    \begin{aligned}
+      2x_u + S_{A_2} &\le 2m \ (\forall u \in A_1), & 2x_w + S_{A_1} &\le 2m \ (\forall w \in A_2), \\
+      x_u + x_w &\le m \ (\forall (u,w) \in A_1 \times A_2), & x_u + x_w &\le m \ (\forall (u,w) \in B_1 \times B_2), \\
+      2x_u + S_{B_2} &\le 2m \ (\forall u \in B_1), & 2x_w + S_{B_1} &\le 2m \ (\forall w \in B_2).
+    \end{aligned}
+  \end{equation}
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+In $B_q$, both $A \cup \{v_0\}$ and $B \cup \{v_0\}$ are cliques and there are no edges between $A$ and $B$. Thus the nonempty independent sets are precisely $\{v_0\}$, singletons $\{u\}$ ($u \in A$), singletons $\{w\}$ ($w \in B$), and pairs $\{u, w\} \in A \times B$. Their open neighborhoods are $V \setminus \{v_0\}$, $V \setminus (\{u\} \cup B)$, $V \setminus (\{w\} \cup A)$, and $V \setminus \{u, w\}$ respectively. Substituting $\sum_{v \in V} x_v = 2m$ into $\sum_{v \in I} x_v \le \sum_{v \in N(I)} x_v$ yields~\eqref{eq:bq-ineq}.
+
+In $G_q$, each of $A_1, A_2, B_1, B_2$ is a clique and every vertex of $A := A_1 \cup A_2$ is adjacent to every vertex of $B := B_1 \cup B_2$. Thus no independent set meets both $A$ and $B$, and the nonempty independent sets are precisely singletons and pairs in $(A_1 \times A_2) \sqcup (B_1 \times B_2)$. For $u \in A_1$, $N(u) = V \setminus (\{u\} \cup A_2)$, giving $2x_u + S_{A_2} \le 2m$; for $(u, w) \in A_1 \times A_2$, $N(\{u, w\}) = V \setminus \{u, w\}$, giving $x_u + x_w \le m$; the remaining cases are symmetric.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:hstar}: Closed-Form \texorpdfstring{$h^*$}{h*}-Polynomials}
+
+We treat both families simultaneously by defining the bad events inside $S_0(m)$. For any pair $(X, Y)$ of disjoint $q$-sets inside $V$ (with complement $C := V \setminus (X \cup Y)$ of size $c := |C|$ and coordinate sum $S_C := \sum_{v \in C} x_v$), define for $x \in S_0(m)$:
+\begin{align*}
+  U_u &:= \{2x_u + S_Y > 2m\} \ (u \in X), &
+  W_w &:= \{2x_w + S_X > 2m\} \ (w \in Y), \\
+  P_{u,w} &:= \{x_u + x_w > m\} \ ((u,w) \in X \times Y).
+\end{align*}
+Here $c = 1$ ($C = \{v_0\}$) for $B_q$, and $c = 2q$ ($C = B$ for the pair $(A_1, A_2)$, or $C = A$ for the pair $(B_1, B_2)$) for $G_q$. Note that $S_X + S_Y + S_C = 2m$.
+
+\begin{lemma}[Disjointness and exact pair difference]\label{lem:disjoint-pair}
+Let $q \ge 2$, $c \ge 1$, and $m \ge 0$, and let $S_0(m) := \{x \in \mathbb{Z}_{\ge 0}^{2q + c} : \sum_v x_v = 2m\}$.
+\begin{enumerate}
+  \item The events $\{U_u\}_{u \in X}$ are pairwise disjoint, and the events $\{W_w\}_{w \in Y}$ are pairwise disjoint.
+  \item For every $(u, w) \in X \times Y$, the set $Q_{u,w} := P_{u,w} \setminus (U_u \cup W_w)$ is disjoint from $\bigcup_{u' \in X} U_{u'} \cup \bigcup_{w' \in Y} W_{w'}$. Moreover, the sets $\{Q_{u,w}\}_{(u,w) \in X \times Y}$ are pairwise disjoint, and the sets $\{U_u \cap W_w\}_{(u,w) \in X \times Y}$ are pairwise disjoint.
+  \item Consequently, the union $\mathcal{B}_{X,Y}(m) := \bigcup_{u \in X} U_u \cup \bigcup_{w \in Y} W_w \cup \bigcup_{(u,w) \in X \times Y} P_{u,w}$ satisfies
+  \begin{equation}\label{eq:ie-exact}
+    |\mathcal{B}_{X,Y}(m)| = \sum_{u \in X} |U_u| + \sum_{w \in Y} |W_w| - \sum_{(u,w) \in X \times Y} \bigl(|U_u \cap W_w| - |Q_{u,w}|\bigr).
+  \end{equation}
+  \item For every $(u, w) \in X \times Y$,
+  \begin{equation}\label{eq:pair-diff}
+    |U_u \cap W_w| - |Q_{u,w}| = \binom{m + 2q + c - 2}{2q + c - 1} - (c - 1)\binom{m + 2q + c - 3}{2q + c - 1},
+  \end{equation}
+  with the standard convention $\binom{n}{k} = 0$ for $n < k$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $u \ne u' \in X$ and $x \in U_u \cap U_{u'}$, adding $2x_u + S_Y > 2m$ and $2x_{u'} + S_Y > 2m$ yields $2(x_u + x_{u'} + S_Y) > 4m$, contradicting $x_u + x_{u'} + S_Y \le S_X + S_Y \le 2m$. Symmetrically, $\{W_w\}_{w \in Y}$ are pairwise disjoint.
+
+(2) Suppose $x \in P_{u,w} \cap U_{u'}$ for some $u' \ne u \in X$, and suppose $x \notin W_w$. Then $2x_w + S_X \le 2m$, so $x_w \le m - (x_u + x_{u'})/2$. Together with $x_u + x_w > m$, this implies $x_u > x_{u'}$, hence $2x_u + S_Y > 2x_{u'} + S_Y > 2m$, so $x \in U_u$. Thus $P_{u,w} \cap U_{u'} \subseteq U_u \cup W_w$, and symmetrically $P_{u,w} \cap W_{w'} \subseteq U_u \cup W_w$. Therefore $Q_{u,w}$ is disjoint from all $U_{u'}$ and $W_{w'}$.
+
+For pairwise disjointness of $\{Q_{u,w}\}$, take $(u, w) \ne (u', w')$ and suppose $x \in Q_{u,w} \cap Q_{u',w'}$. If $u \ne u'$ and $w \ne w'$, then $(x_u + x_w) + (x_{u'} + x_{w'}) > 2m$ contradicts $S_X + S_Y \le 2m$. If $u = u'$ and $w \ne w'$, adding $x_u + x_w > m$ and $x_u + x_{w'} > m$ gives $2x_u + S_Y \ge 2x_u + x_w + x_{w'} > 2m$, so $x \in U_u$, contradicting $x \in Q_{u,w}$. The case $u \ne u', w = w'$ similarly gives $x \in W_w$. Pairwise disjointness of $\{U_u \cap W_w\}$ follows immediately from (1).
+
+(3) We partition $\mathcal{B}_{X,Y}(m)$ into $\bigl(\bigcup_u U_u \cup \bigcup_w W_w\bigr)$ and $\bigsqcup_{u,w} Q_{u,w}$, and apply (1) and (2).
+
+(4) Fix $(u, w) \in X \times Y$ and fix all remaining coordinates $(x_{X \setminus \{u\}}, x_{Y \setminus \{w\}}, x_C) \in \mathbb{Z}_{\ge 0}^{2q + c - 2}$. Set $r_1 := S_X - x_u$, $r_2 := S_Y - x_w$, $z := S_C$, and $R := r_1 + r_2 + z$. Writing $a := x_u$, $b := x_w$, $s_1 := r_1 + z$, and $s_2 := r_2 + z$, the constraint $x \in S_0(m)$ becomes $a, b \in \mathbb{Z}_{\ge 0}$ with $a + b = 2m - R$, and the events translate to
+\[
+  U_u \iff a \ge s_1 + 1, \qquad W_w \iff b \ge s_2 + 1, \qquad P_{u,w} \iff R \le m - 1.
+\]
+If $R \ge m$, then $P_{u,w}$ is empty, and $a + b = 2m - R \le m \le R + z = s_1 + s_2$, so $U_u \cap W_w$ is also empty. Assume now that $R \le m - 1$, and set $\Delta := 2m - 2R - z - 1$.
+\begin{itemize}
+  \item For $U_u \cap W_w$, writing $a' := a - s_1 - 1 \ge 0$ and $b' := b - s_2 - 1 \ge 0$ gives $a' + b' = (2m - R) - (s_1 + s_2) - 2 = \Delta - 1$. The number of solutions is $\max(0, \Delta)$.
+  \item For $Q_{u,w}$, we need $0 \le a \le s_1$, $0 \le b \le s_2$, and $a + b = 2m - R$. Writing $a'' := s_1 - a \ge 0$ and $b'' := s_2 - b \ge 0$ gives $a'' + b'' = (s_1 + s_2) - (2m - R) = -\Delta - 1$. Whenever $a'', b'' \ge 0$ satisfy $a'' + b'' = -\Delta - 1$, we automatically have $a'', b'' \le 2R + z - 2m \le z - 2 < z \le \min(s_1, s_2)$ because $R \le m - 1$. Hence $a \ge 0$ and $b \ge 0$ hold automatically, and the number of solutions is $\max(0, -\Delta)$.
+\end{itemize}
+Using the elementary identity $\max(0, \Delta) - \max(0, -\Delta) = \Delta$ (valid for every integer $\Delta$), the net contribution of each fixed tuple with $R \le m - 1$ is $\Delta = 2(m - 1 - R) - z + 1$.
+
+If $m = 0$, the region $R \le m - 1$ is empty and both sides of~\eqref{eq:pair-diff} vanish. For $m \ge 1$, introduce the slack variable $s := m - 1 - R \in \mathbb{Z}_{\ge 0}$, so that the $2q + c - 1$ nonnegative variables $y = (x_{X \setminus \{u\}}, x_{Y \setminus \{w\}}, x_C, s)$ sum to $m - 1$. Since $s$ and each of the $c$ coordinates in $C$ play symmetric roles in this constraint, $\sum z = c \sum s$, and therefore
+\[
+  |U_u \cap W_w| - |Q_{u,w}|
+  = \sum_{\substack{y \in \mathbb{Z}_{\ge 0}^{2q + c - 1} \\ \sum y = m - 1}} (2s - z + 1)
+  = \sum_{\substack{y \in \mathbb{Z}_{\ge 0}^{2q + c - 1} \\ \sum y = m - 1}} \bigl((s + 1) - (c - 1) s\bigr).
+\]
+By stars and bars, $\sum (s + 1)$ counts nonnegative integer tuples of length $2q + c$ summing to $m - 1$, giving $\binom{m + 2q + c - 2}{2q + c - 1}$; similarly, shifting $s' := s - 1 \ge 0$ identifies $\sum s$ with the count of tuples of length $2q + c$ summing to $m - 2$, giving $\binom{m + 2q + c - 3}{2q + c - 1}$. This proves~\eqref{eq:pair-diff}.
+\end{proof}
+
+\begin{lemma}[Generating function of a single event $U_u$]\label{lem:single-gf}
+With the notation of Lemma~\ref{lem:disjoint-pair}, let $D := 2q + c - 1$. For any $u \in X$,
+\begin{equation}\label{eq:single-gf}
+  \sum_{m = 0}^{\infty} |U_u(m)|\, t^m = \frac{\sum_{j = 1}^{\lfloor (q + 2)/2 \rfloor} \binom{q + 1}{2j - 1} t^j}{(1 - t)^{D + 1}}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $s_{\mathrm{rest}} := S_X - x_u + S_C = 2m - x_u - S_Y \in \mathbb{Z}_{\ge 0}$, the sum of $q + c - 1 = D - q$ nonnegative coordinates. The inequality $2x_u + S_Y > 2m$ is equivalent to $x_u > s_{\mathrm{rest}}$, so write $x_u = s_{\mathrm{rest}} + 1 + k$ with $k \in \mathbb{Z}_{\ge 0}$. Then $2m = 2 s_{\mathrm{rest}} + S_Y + k + 1$, which holds for an integer $m \ge 0$ if and only if $S_Y + k$ is odd, with $m = s_{\mathrm{rest}} + (S_Y + k + 1)/2$.
+
+Setting $r := t^{1/2}$, the generating function factors as
+\[
+  \sum_{m = 0}^{\infty} |U_u(m)|\, t^m
+  = \left(\sum_{s_{\mathrm{rest}} = 0}^{\infty} \binom{s_{\mathrm{rest}} + D - q - 1}{D - q - 1} t^{s_{\mathrm{rest}}}\right)
+    \left(\sum_{\substack{S_Y, k \ge 0 \\ S_Y + k \text{ odd}}} \binom{S_Y + q - 1}{q - 1} r^{S_Y + k + 1}\right).
+\]
+The first factor is $(1 - t)^{-(D - q)}$. Since $\sum_{S_Y, k \ge 0} \binom{S_Y + q - 1}{q - 1} r^{S_Y + k} = (1 - r)^{-(q + 1)}$, extracting its odd part and multiplying by $r$ yields
+\[
+  \frac{r}{2}\left(\frac{1}{(1 - r)^{q + 1}} - \frac{1}{(1 + r)^{q + 1}}\right)
+  = \frac{r\bigl((1 + r)^{q + 1} - (1 - r)^{q + 1}\bigr)}{2(1 - r^2)^{q + 1}}
+  = \frac{1}{(1 - t)^{q + 1}} \sum_{j = 1}^{\lfloor (q + 2)/2 \rfloor} \binom{q + 1}{2j - 1} t^j.
+\]
+Multiplying the two factors gives~\eqref{eq:single-gf}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hstar}]
+For any $D \ge 1$, extracting even powers of $r = t^{1/2}$ from $(1 - r)^{-(D + 1)} = \sum_{n \ge 0} \binom{n + D}{D} r^n$ gives
+\begin{equation}\label{eq:e0-gf}
+  \sum_{m = 0}^{\infty} \binom{2m + D}{D} t^m
+  = \frac{1}{2}\left(\frac{1}{(1 - r)^{D + 1}} + \frac{1}{(1 + r)^{D + 1}}\right)
+  = \frac{\sum_{j = 0}^{\lfloor (D + 1)/2 \rfloor} \binom{D + 1}{2j} t^j}{(1 - t)^{D + 1}}.
+\end{equation}
+
+\emph{Family $B_q$ ($D = 2q$, $c = 1$).} By Corollary~\ref{cor:bq-gq-facets}(1), $S_0^{B_q}(m) \setminus m\mathcal{P}_{B_q} = Z(m) \sqcup \mathcal{B}_{A,B}(m)$, where $Z(m) := \{x \in S_0^{B_q}(m) : x_{v_0} > m\}$ is disjoint from $\mathcal{B}_{A,B}(m)$ because $x_{v_0} > m$ implies $S_A + S_B < m$. Setting $x_{v_0}' = x_{v_0} - m - 1 \ge 0$ gives $|Z(m)| = \binom{m + 2q - 1}{2q}$, with generating function $t / (1 - t)^{2q + 1}$. By Lemma~\ref{lem:disjoint-pair}(3) and (4) with $c = 1$,
+\[
+  i(\mathcal{P}_{B_q}, m) = \binom{2m + 2q}{2q} - 2q |U_u(m)| + (q^2 - 1) \binom{m + 2q - 1}{2q}.
+\]
+Applying~\eqref{eq:single-gf} and~\eqref{eq:e0-gf} yields~\eqref{eq:hstar-bq}.
+
+\emph{Family $G_q$ ($D = 4q - 1$, $c = 2q$).} By Corollary~\ref{cor:bq-gq-facets}(2), $S_0^{G_q}(m) \setminus m\mathcal{P}_{G_q} = \mathcal{B}_{A_1, A_2}(m) \cup \mathcal{B}_{B_1, B_2}(m)$. The two unions are disjoint: every event in $\mathcal{B}_{A_1, A_2}(m)$ implies either $2x_u + S_{A_2} > 2m$ or $2(x_u + x_w) > 2m$, and in either case $S_A > m$; symmetrically, every event in $\mathcal{B}_{B_1, B_2}(m)$ implies $S_B > m$, contradicting $S_A + S_B = 2m$. Therefore
+\[
+  i(\mathcal{P}_{G_q}, m) = \binom{2m + 4q - 1}{4q - 1} - |\mathcal{B}_{A_1, A_2}(m)| - |\mathcal{B}_{B_1, B_2}(m)|.
+\]
+By Lemma~\ref{lem:disjoint-pair}(3) and (4) with $c = 2q$ ($4q$ single events and $2q^2$ pairs across the two sides), together with~\eqref{eq:single-gf} and~\eqref{eq:e0-gf}, the correction term has generating function
+\[
+  2q^2 \sum_{m = 0}^{\infty} \left(\binom{m + 4q - 2}{4q - 1} - (2q - 1)\binom{m + 4q - 3}{4q - 1}\right) t^m
+  = \frac{2q^2 t \bigl(1 - (2q - 1)t\bigr)}{(1 - t)^{4q}},
+\]
+which proves~\eqref{eq:hstar-gq}.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:asymptotic}: Exact Limits and Unbounded Instability}
+
+For any integers $D > q \ge 2$ and any $z \in \mathbb{C}$, define the polynomial
+\[
+  F_q^{(D)}(z) := \sum_{j = 1}^{\lfloor (q + 2)/2 \rfloor} \binom{q + 1}{2j - 1} \binom{z + D - j}{D},
+\]
+where $\binom{\alpha}{n} := \frac{1}{n!} \prod_{i=0}^{n-1} (\alpha - i)$. By Lemma~\ref{lem:single-gf}, $F_q^{(D)}(m) = |U_u(m)|$ for every integer $m \ge 0$; hence, by Theorem~\ref{thm:hstar}, as polynomials in $z \in \mathbb{C}$,
+\begin{align}
+  i(\mathcal{P}_{B_q}, z) &= \binom{2q + 2z}{2q} - 2q\, F_q^{(2q)}(z) + (q^2 - 1)\binom{z + 2q - 1}{2q}, \label{eq:poly-bq} \\
+  i(\mathcal{P}_{G_q}, z) &= \binom{4q - 1 + 2z}{4q - 1} - 4q\, F_q^{(4q - 1)}(z) + 2q^2 \binom{z + 4q - 2}{4q - 1} - 2q^2(2q - 1)\binom{z + 4q - 3}{4q - 1}. \label{eq:poly-gq}
+\end{align}
+
+\begin{lemma}[Exact negative-binomial identity]\label{lem:negbin}
+For all integers $D > q \ge 2$ and every $z \in \mathbb{C}$, setting $a := D - q \ge 1$, we have
+\begin{equation}\label{eq:negbin-id}
+  F_q^{(D)}(z)
+  = \sum_{k = 0}^{D} \binom{a - 1 + k}{k} 2^{-a - k} \binom{2z + D - k - 1}{D - k}
+  - \sum_{k = 0}^{a - 1} \binom{D + k}{k} 2^{-D - 1 - k} \binom{2z + a - 1 - k - 1}{a - 1 - k}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix $z \in \mathbb{C}$ and $\varepsilon \in (0, 1/2)$. For $|w| < 1$, use the principal branch $(1 + w)^\alpha := \exp(\alpha \operatorname{Log}(1 + w))$. By the generalized binomial theorem, $(1 + w)^{z + D - j} = \sum_{n=0}^{\infty} \binom{z + D - j}{n} w^n$, converging uniformly on $|w| = \varepsilon$, so Cauchy's integral formula gives
+\[
+  F_q^{(D)}(z) = \frac{1}{2\pi i} \oint_{|w| = \varepsilon} \frac{(1 + w)^{z + D}}{w^{D + 1}} \sum_{j = 1}^{\lfloor (q + 2)/2 \rfloor} \binom{q + 1}{2j - 1} (1 + w)^{-j}\, dw.
+\]
+Substitute $s := \sqrt{1 + w}$ (principal square root), so $w = s^2 - 1$ and $dw = 2s\, ds$. For $|w| < 1/2$, we have $\operatorname{Arg}(1 + w) \in (-\pi/6, \pi/6)$ and $|1 + w| > 1/2$, hence $|s| > 1/\sqrt{2}$, $\RePart(s) > \frac{1}{\sqrt{2}}\cos(\pi/12) > 1/2$, and $|s - 1| = |s^2 - 1|/|s + 1| < (1/2)/(3/2) = 1/3$. Thus the image of $|w| = \varepsilon$ is a simple closed positively oriented curve $\Gamma$ encircling $s = 1$ inside $\{|s - 1| < 1/3\}$. Since
+\[
+  \sum_{j = 1}^{\lfloor (q + 2)/2 \rfloor} \binom{q + 1}{2j - 1} s^{-2j}
+  = \frac{1}{2s}\left[\left(1 + \frac{1}{s}\right)^{q + 1} - \left(1 - \frac{1}{s}\right)^{q + 1}\right]
+  = \frac{(s + 1)^{q + 1} - (s - 1)^{q + 1}}{2 s^{q + 2}},
+\]
+multiplying by $2s\, ds$ and canceling common factors of $(s \pm 1)$ yields
+\[
+  F_q^{(D)}(z) = \frac{1}{2\pi i} \oint_{\Gamma} s^{2z + 2D - q - 1} \left[\frac{1}{(s - 1)^{D + 1}(s + 1)^{D - q}} - \frac{1}{(s + 1)^{D + 1}(s - 1)^{D - q}}\right] ds.
+\]
+Now substitute $v := 1 - 1/s$, so $s = (1 - v)^{-1}$, $ds = (1 - v)^{-2}\, dv$, $s - 1 = v/(1 - v)$, and $s + 1 = (2 - v)/(1 - v)$. On $\{|s - 1| < 1/3\}$ we have $|v| = |s - 1|/|s| < (1/3)/(1/2) = 2/3 < 1$, with $v(1) = 0$ and $v'(1) = 1 > 0$. In both terms the powers of $(1 - v)$ cancel identically except for $(1 - v)^{-2z}$:
+\begin{align*}
+  s^{2z + 2D - q - 1} \frac{ds}{(s - 1)^{D + 1}(s + 1)^{D - q}}
+  &= \frac{dv}{(1 - v)^{2z} (2 - v)^{a} v^{D + 1}}, \\
+  s^{2z + 2D - q - 1} \frac{ds}{(s + 1)^{D + 1}(s - 1)^{D - q}}
+  &= \frac{dv}{(1 - v)^{2z} (2 - v)^{D + 1} v^{a}}.
+\end{align*}
+Both integrands are holomorphic on $\{0 < |v| < 1\}$ (since $\RePart(1 - v) > 0$ and $|2 - v| > 1$). Reading off the residues at $v = 0$ as $[v^D]$ and $[v^{a-1}]$ and expanding $(2 - v)^{-m} = \sum_{k \ge 0} \binom{m - 1 + k}{k} 2^{-m - k} v^k$ and $(1 - v)^{-2z} = \sum_{r \ge 0} \binom{2z + r - 1}{r} v^r$ yields~\eqref{eq:negbin-id}.
+\end{proof}
+
+\begin{lemma}[Uniform asymptotic of $F_q^{(D)}(z)$]\label{lem:fq-asym}
+Fix $c \in \{2, 4\}$ and let $D_q := cq$ (for $c = 2$) or $D_q := cq - 1$ (for $c = 4$). For every compact subset $K \subset \{z \in \mathbb{C} : \RePart(z) > 1\}$,
+\[
+  \lim_{q \to \infty} \frac{q\, F_q^{(D_q)}(z)}{q^{2z}} = \frac{1}{\Gamma(2z)}
+\]
+uniformly for $z \in K$.
+\end{lemma}
+
+\begin{proof}
+Write $a_q := D_q - q$, so $D_q - a_q = q$. By Lemma~\ref{lem:negbin},
+\[
+  F_q^{(D_q)}(z) = \mathbb{E}\!\left[\binom{2z + D_q - X_q - 1}{D_q - X_q}\,\mathbf{1}_{X_q \le D_q}\right]
+                   - \mathbb{E}\!\left[\binom{2z + a_q - 1 - Y_q - 1}{a_q - 1 - Y_q}\,\mathbf{1}_{Y_q \le a_q - 1}\right],
+\]
+where $X_q \sim \operatorname{NegBin}(a_q, 1/2)$ and $Y_q \sim \operatorname{NegBin}(D_q + 1, 1/2)$ (counting failures before the $r$-th success in i.i.d.\ fair coin flips, so $\mathbb{P}(\operatorname{NegBin}(r, 1/2) = k) = \binom{r - 1 + k}{k} 2^{-r - k}$).
+
+Set $R_K := \max_{z \in K} |2z - 1|$ and $M_K := \lceil R_K \rceil \ge 1$. For every integer $r \ge 0$ and $z \in K$,
+\begin{equation}\label{eq:binom-poly-bound}
+  \left|\binom{2z + r - 1}{r}\right|
+  = \prod_{j = 1}^{r} \left|1 + \frac{2z - 1}{j}\right|
+  \le \prod_{j = 1}^{r} \left(1 + \frac{M_K}{j}\right)
+  = \binom{M_K + r}{M_K}
+  = \prod_{i = 1}^{M_K} \frac{r + i}{i}
+  \le (r + 1)^{M_K}.
+\end{equation}
+For fair coin flips, $\operatorname{NegBin}(r, 1/2) \le t \iff \operatorname{Bin}(r + t, 1/2) \ge r$ and $\operatorname{NegBin}(r, 1/2) \ge t \iff \operatorname{Bin}(r + t - 1, 1/2) \le r - 1$.
+
+For the second expectation, $Y_q \le a_q - 1 \iff \operatorname{Bin}(2D_q - q, 1/2) \ge D_q + 1$. The mean is $D_q - q/2$, so Hoeffding's inequality gives
+\[
+  \mathbb{P}(Y_q \le a_q - 1) \le \exp\!\left(-\frac{2(q/2 + 1)^2}{2D_q - q}\right) \le \exp\!\left(-\frac{q^2}{2(2D_q - q)}\right) \le e^{-q/14},
+\]
+since $2D_q - q \le (2c - 1)q \le 7q$. By~\eqref{eq:binom-poly-bound}, the contribution of the second expectation to $q^{1 - 2z} F_q^{(D_q)}(z)$ is bounded uniformly on $K$ by $q^{1 - 2\sigma_K} (a_q)^{M_K} e^{-q/14} \to 0$, where $\sigma_K := \min_{z \in K} \RePart(z) > 1$.
+
+For the first expectation, let $m_q := \lceil q^{3/4} \rceil$ and $\mathcal{E}_q := \{|X_q - a_q| < m_q\}$. For $q$ large enough that $m_q \le a_q$:
+\begin{itemize}
+  \item $X_q \ge a_q + m_q \iff \operatorname{Bin}(2a_q + m_q - 1, 1/2) \le a_q - 1$, so Hoeffding gives $\mathbb{P}(X_q \ge a_q + m_q) \le \exp\!\left(-\frac{(m_q + 1)^2}{2(2a_q + m_q - 1)}\right) \le e^{-\kappa_1 q^{1/2}}$;
+  \item $X_q \le a_q - m_q \iff \operatorname{Bin}(2a_q - m_q, 1/2) \ge a_q$, so Hoeffding gives $\mathbb{P}(X_q \le a_q - m_q) \le \exp\!\left(-\frac{m_q^2}{2(2a_q - m_q)}\right) \le e^{-\kappa_2 q^{1/2}}$,
+\end{itemize}
+for constants $\kappa_1, \kappa_2 > 0$ depending only on $c$. By~\eqref{eq:binom-poly-bound}, the contribution of $\mathcal{E}_q^c$ to $q^{1 - 2z} F_q^{(D_q)}(z)$ is bounded uniformly on $K$ by $q^{1 - 2\sigma_K}(D_q + 1)^{M_K}(e^{-\kappa_1 q^{1/2}} + e^{-\kappa_2 q^{1/2}}) \to 0$.
+
+On $\mathcal{E}_q$, the integer $r := D_q - X_q = q - (X_q - a_q)$ satisfies $|r/q - 1| \le m_q/q = O(q^{-1/4})$. By Stirling's formula,
+\[
+  \frac{1}{q^{2z - 1}}\binom{2z + r - 1}{r}
+  = \frac{1}{\Gamma(2z)} \exp\!\bigl((2z - 1)\operatorname{Log}(r/q)\bigr) \bigl(1 + O_K(r^{-1})\bigr)
+  = \frac{1}{\Gamma(2z)}\bigl(1 + O_K(q^{-1/4})\bigr)
+\]
+uniformly for $z \in K$ and on $\mathcal{E}_q$, since $1/\Gamma(2z)$ is entire and bounded on $K$. Since $\mathbb{P}(\mathcal{E}_q) \to 1$, taking expectations completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:asymptotic}]
+Let $K \subset \{z \in \mathbb{C} : \RePart(z) > 1\}$ be compact and set $\sigma_K := \min_{z \in K} \RePart(z) > 1$. By Stirling's formula, for $D_q = cq$ or $cq - 1$ ($c \in \{2, 4\}$),
+\[
+  \frac{1}{q^{2z}}\binom{D_q + 2z}{D_q}
+  = \frac{\Gamma(D_q + 2z + 1)}{q^{2z}\,\Gamma(D_q + 1)\,\Gamma(2z + 1)}
+  = \frac{c^{2z}}{\Gamma(2z + 1)}\bigl(1 + O_K(q^{-1})\bigr)
+\]
+uniformly on $K$. By Lemma~\ref{lem:fq-asym} and $\Gamma(2z + 1) = 2z\,\Gamma(2z)$,
+\[
+  \frac{cq\, F_q^{(D_q)}(z)}{q^{2z}} \longrightarrow \frac{c}{\Gamma(2z)} = \frac{2cz}{\Gamma(2z + 1)}
+\]
+uniformly on $K$. For the correction terms in~\eqref{eq:poly-bq} and~\eqref{eq:poly-gq}, Stirling's formula yields
+\[
+  \left|\frac{(q^2 - 1)\binom{z + 2q - 1}{2q}}{q^{2z}}\right| = O_K\!\left(q^{1 - \sigma_K}\right), \qquad
+  \left|\frac{2q^2\binom{z + 4q - 2}{4q - 1} - 2q^2(2q - 1)\binom{z + 4q - 3}{4q - 1}}{q^{2z}}\right| = O_K\!\left(q^{1 - \sigma_K}\right),
+\]
+both tending to $0$ uniformly on $K$ since $\sigma_K > 1$ (for $G_q$, $\binom{z + 4q - 3}{4q - 1} = \frac{\Gamma(z + 4q - 2)}{\Gamma(4q)\,\Gamma(z - 1)} = O_K(q^{\RePart(z) - 2})$, so multiplying by $q^3$ and dividing by $q^{2z}$ gives $O_K(q^{1 - \RePart(z)})$). This establishes~\eqref{eq:lim-bq} and~\eqref{eq:lim-gq}.
+
+Now let $h(z) := 4^z - 4z$. For each integer $k \ge 1$, set
+\[
+  y_k := \frac{(2k + 1/2)\pi}{\ln 4}, \qquad x_k := 1 + \frac{\ln y_k}{\ln 4}, \qquad w_k := x_k + i y_k,
+\]
+so $4^{w_k - 1} = i y_k$. For any $\delta \in \mathbb{C}$ with $|\delta| = 1/4$, we have $h(w_k + \delta) = 4 i y_k (e^{\delta \ln 4} - 1) - 4(x_k + \delta)$. Since $|u| := |\delta \ln 4| = (\ln 4)/4 < 1/2$, we have $|e^u - 1| \ge |u| - \sum_{n=2}^{\infty} |u|^n / n! \ge |u| - |u|^2 > |u|/2$, hence $|4 i y_k (e^{\delta \ln 4} - 1)| > \frac{\ln 4}{2} y_k$, whereas $|4(x_k + \delta)| \le 4(x_k + 1/4) = O(\ln y_k) = o(y_k)$. For all sufficiently large $k$, Rouch\'e's theorem implies that $h$ has the same number of zeros (with multiplicity) in $B_k := \{z : |z - w_k| < 1/4\}$ as $g_k(z) := 4 i y_k (e^{(z - w_k)\ln 4} - 1)$. Since $2\pi / \ln 4 > 4.5 > 1/4$, the only zero of $g_k$ in $B_k$ is the simple zero at $w_k$; thus $h$ has a unique simple zero $z_k^* \in B_k$.
+
+For large $k$, the closed disks $\overline{B_k}$ are pairwise disjoint subsets of $\{\RePart(z) > 1\}$ with $\RePart(z) > x_k - 1/4 \to +\infty$ on $B_k$. Because $1/\Gamma(2z + 1)$ is entire and zero-free, $f_B(z) := (4^z - 4z)/\Gamma(2z + 1)$ has a unique simple zero in each $B_k$ and does not vanish on $\partial B_k$. By Hurwitz's theorem applied to~\eqref{eq:lim-bq}, given any $M > 0$ and $N \ge 1$, selecting $N$ such disks contained in $\{\RePart(z) > M\}$ yields $q_0$ such that for all $q \ge q_0$, $i(\mathcal{P}_{B_q}, z)$ has a root in each selected disk.
+
+For $G_q$, since $16^z - 8z = 4^{2z} - 4(2z)$, the limit function $f_G(z) := (16^z - 8z)/\Gamma(2z + 1)$ has a unique simple zero $z_k^*/2$ in each rescaled disk $\tfrac{1}{2} B_k$, with $\RePart(z_k^*/2) > (x_k - 1/4)/2 \to +\infty$. Applying Hurwitz's theorem to~\eqref{eq:lim-gq} completes the proof.
+\end{proof}
+
+\section{An Elementary Wronskian Instability Certificate}
+
+\begin{lemma}[Wronskian necessary condition for stability]\label{lem:wronskian}
+Let $P \in \mathbb{R}[z]$ be a nonzero real polynomial of degree $D \ge 1$, and write $P(iy) = u_0(y^2) + i y\, v_0(y^2)$ for $y \in \mathbb{R}$, where $u_0, v_0 \in \mathbb{R}[t]$. Define
+\[
+  W_P(t) := u_0(t)\bigl(v_0(t) + 2t\, v_0'(t)\bigr) - 2t\, u_0'(t)\, v_0(t).
+\]
+If $P$ is stable (all complex roots $r_1, \dots, r_D$ satisfy $\RePart(r_j) < 0$), then $W_P(t) > 0$ for every real number $t \ge 0$.
+\end{lemma}
+
+\begin{proof}
+Fix any $y \in \mathbb{R}$ and put $U(y) := u_0(y^2)$ and $V(y) := y\, v_0(y^2)$, so $P(iy) = U(y) + i V(y)$. If $P$ is stable, then $P(iy) \ne 0$ and
+\[
+  \RePart\!\left(\frac{P'(iy)}{P(iy)}\right)
+  = \sum_{j = 1}^{D} \RePart\!\left(\frac{1}{iy - r_j}\right)
+  = \sum_{j = 1}^{D} \frac{-\RePart(r_j)}{(-\RePart r_j)^2 + (y - \ImPart r_j)^2} > 0.
+\]
+Differentiating $P(iy) = U(y) + i V(y)$ gives $i P'(iy) = U'(y) + i V'(y)$, so $P'(iy) = V'(y) - i U'(y)$, and hence
+\[
+  \RePart\!\left(\frac{P'(iy)}{P(iy)}\right)
+  = \frac{\RePart\bigl((V'(y) - i U'(y))(U(y) - i V(y))\bigr)}{U(y)^2 + V(y)^2}
+  = \frac{U(y) V'(y) - U'(y) V(y)}{U(y)^2 + V(y)^2}.
+\]
+Substituting $U'(y) = 2y\, u_0'(y^2)$ and $V'(y) = v_0(y^2) + 2y^2 v_0'(y^2)$ gives $U(y) V'(y) - U'(y) V(y) = W_P(y^2)$. Since $U(y)^2 + V(y)^2 > 0$, we obtain $W_P(y^2) > 0$ for all $y \in \mathbb{R}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:counterexamples}]
+For $B_5 = K_6 \vee K_6$ ($d = 11$, $D = 10$), Theorem~\ref{thm:hstar} gives
+\[
+  h^*(\mathcal{P}_{B_5}; t) = 1 + 19t + 130t^2 + 402t^3 + 165t^4 + 11t^5,
+\]
+normalized volume $728$, and scaled Ehrhart polynomial $P_{B_5}(z) := 10!\, i(\mathcal{P}_{B_5}, z)$ with ascending coefficients
+\begin{align*}
+  [&3628800, 15652800, 27249408, 27240800, 19217800, 10398360, \\
+   &4145064, 1122000, 190200, 18040, 728].
+\end{align*}
+Evaluating the Wronskian exactly over $\mathbb{Z}$ gives $W_{B_5}(0) = 56{,}800{,}880{,}640{,}000 > 0$ and\newline $W_{B_5}(3) = -101{,}501{,}248{,}020{,}480 < 0$. By Lemma~\ref{lem:wronskian}, $i(\mathcal{P}_{B_5}, z)$ is not stable.
+
+For $B_6 = K_7 \vee K_7$ ($d = 13$, $D = 12$), $h^*(\mathcal{P}_{B_6}; t) = 1 + 29t + 295t^2 + 1464t^3 + 1275t^4 + 286t^5 + 13t^6$ yields $W_{B_6}(3) = -9{,}944{,}066{,}824{,}679{,}909{,}376 < 0$. For $G_6 = K_{24} \setminus 2K_{6,6}$ ($d = 24$, $D = 23$, $17$-regular, vertex-transitive, $12$-connected), Theorem~\ref{thm:hstar} gives
+\begin{align*}
+  h^*(\mathcal{P}_{G_6}; t) &= 1 + 180t + 8994t^2 + 134092t^3 + 735447t^4 + 1961256t^5 + 2704156t^6 \\
+  &\quad + 1961256t^7 + 735471t^8 + 134596t^9 + 10626t^{10} + 276t^{11} + t^{12},
+\end{align*}
+and exact integer evaluation gives $W_{G_6}(0) > 0$ and
+\[
+  W_{G_6}(1) = -2{,}535{,}624{,}281{,}561{,}939{,}328{,}568{,}498{,}931{,}838{,}509{,}184{,}000{,}000{,}000 < 0.
+\]
+All three witnesses are independently verified by \texttt{scripts/verify\_zero\_float.py} and by the pure-\texttt{Init} Lean~4.36.0 kernel in \texttt{lean/EdgeStability.lean}.
+\end{proof}
+
+\section{Computational Summary and Figures}
+
+Tables~\ref{tab:bq} and~\ref{tab:gq} summarize exact invariants (from \texttt{scripts/verify\_zero\_float.py}, zero floating-point arithmetic) alongside $160$-digit \texttt{mpmath} numerical root locations (from \texttt{scripts/hp\_check.py}; these are high-precision numerical cross-checks, not proofs of exactness). In every tested instance ($B_q$ for $q = 2$ to $25$ and $G_q$ for $q = 2$ to $20$), all $h^*$-coefficients are nonnegative and all Ehrhart polynomial coefficients are strictly positive. Notice that the rightmost roots of $i(\mathcal{P}_{G_q}, z)$ first cross the imaginary axis at $G_6$ ($d = 24$), and by $G_{20}$ ($d = 80$) a second conjugate pair has entered the right half-plane ($\#\mathrm{pos} = 4$).
+
+\begin{table}[htbp]
+\centering
+\caption{Exact invariants and $160$-digit numerical rightmost roots for $B_q = K_{q+1} \vee K_{q+1}$ ($d = 2q+1$, $D = 2q$, $|E| = q(q+1)$). Normalized residuals are $< 10^{-135}$ for all rows. Exact rational Routh first-column negative indices are shown for $q \le 8$ (``none'' means all entries strictly positive).}
+\label{tab:bq}
+\small
+\begin{tabular}{rrrrrrrl}
+\toprule
+$q$ & $d$ & $D$ & $|E|$ & $\#\mathrm{pos}$ & $\max \RePart(z)$ & $|\ImPart(z)|$ & Routh neg.\ idx \\
+\midrule
+2 & 5 & 4 & 6 & 0 & $-1.00000000$ & $0.00000000$ & none \\
+3 & 7 & 6 & 12 & 0 & $-0.83890732$ & $1.75438096$ & none \\
+4 & 9 & 8 & 20 & 0 & $-0.31231001$ & $1.83462348$ & none \\
+5 & 11 & 10 & 30 & 2 & $+0.04886124$ & $1.76710675$ & $[8]$ \\
+6 & 13 & 12 & 42 & 2 & $+0.28828140$ & $1.66397628$ & $[9]$ \\
+7 & 15 & 14 & 56 & 2 & $+0.45185479$ & $1.56206865$ & $[11]$ \\
+8 & 17 & 16 & 72 & 2 & $+0.56834366$ & $1.47097618$ & $[13]$ \\
+9 & 19 & 18 & 90 & 2 & $+0.65459934$ & $1.39188951$ & not run \\
+10 & 21 & 20 & 110 & 2 & $+0.72064883$ & $1.32364227$ & not run \\
+12 & 25 & 24 & 156 & 2 & $+0.81462484$ & $1.21321930$ & not run \\
+15 & 31 & 30 & 240 & 2 & $+0.90248347$ & $1.09315487$ & not run \\
+20 & 41 & 40 & 420 & 2 & $+0.98443941$ & $0.96271592$ & not run \\
+25 & 51 & 50 & 650 & 2 & $+1.03088885$ & $0.87845931$ & not run \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact invariants and $160$-digit numerical rightmost roots for vertex-transitive, $(3q-1)$-regular, $2q$-connected graphs $G_q = K_{4q} \setminus 2K_{q,q}$ ($d = 4q$, $D = 4q-1$, $|E| = 2q(3q-1)$). Normalized residuals are $< 10^{-118}$ for all rows. Exact rational Routh negative indices are shown for $q \le 7$.}
+\label{tab:gq}
+\small
+\begin{tabular}{rrrrrrrl}
+\toprule
+$q$ & $d$ & $D$ & $|E|$ & $\#\mathrm{pos}$ & $\max \RePart(z)$ & $|\ImPart(z)|$ & Routh neg.\ idx \\
+\midrule
+2 & 8 & 7 & 20 & 0 & $-0.86158268$ & $1.27760070$ & none \\
+3 & 12 & 11 & 48 & 0 & $-0.39656848$ & $1.18869258$ & none \\
+4 & 16 & 15 & 88 & 0 & $-0.18343315$ & $1.11396972$ & none \\
+5 & 20 & 19 & 140 & 0 & $-0.05031476$ & $1.05477138$ & none \\
+6 & 24 & 23 & 204 & 2 & $+0.04379081$ & $1.00667023$ & $[22]$ \\
+7 & 28 & 27 & 280 & 2 & $+0.11519702$ & $0.96669621$ & $[25]$ \\
+8 & 32 & 31 & 368 & 2 & $+0.17196639$ & $0.93284412$ & not run \\
+9 & 36 & 35 & 468 & 2 & $+0.21861808$ & $0.90372424$ & not run \\
+10 & 40 & 39 & 580 & 2 & $+0.25791157$ & $0.87834656$ & not run \\
+12 & 48 & 47 & 840 & 2 & $+0.32103579$ & $0.83610291$ & not run \\
+15 & 60 & 59 & 1320 & 2 & $+0.39082943$ & $0.78758242$ & not run \\
+20 & 80 & 79 & 2360 & 4 & $+0.47012962$ & $0.73064724$ & not run \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{../figures/root_trajectory.pdf}
+\caption{Maximum real part of the roots of $i(\mathcal{P}_G, z)$ versus graph order $d$ for $B_q$ ($q = 2$ to $25$) and $G_q$ ($q = 2$ to $20$), from $160$-digit \texttt{mpmath} numerical cross-check, alongside the maximum over all $261{,}080$ connected simple graphs of order $d \le 9$ reported in~\cite{Matsui2011}.}
+\label{fig:traj}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{../figures/complex_roots_B5_G6.pdf}
+\caption{Complex-plane root distributions of $i(\mathcal{P}_{B_5}, z)$ ($d = 11$, $D = 10$) and $i(\mathcal{P}_{G_6}, z)$ ($d = 24$, $D = 23$) from $160$-digit \texttt{mpmath} numerical cross-check. Red crosses mark the conjugate pairs strictly inside $\{\RePart(z) > 0\}$.}
+\label{fig:roots}
+\end{figure}
+
+Table~\ref{tab:limit} lists the first four simple zeros in $\{\RePart(z) > 1\}$ of the limiting functions $4^z - 4z$ and $16^z - 8z$ (which are exact halves of each other since $16^z - 8z = 4^{2z} - 4(2z)$). While the first pair of right-half-plane roots seen in Tables~\ref{tab:bq} and~\ref{tab:gq} enters near $\RePart(z) = 1$, the zeros $z_k^*$ and $z_k^*/2$ diverge logarithmically in $k$ to $\RePart(z) = +\infty$.
+
+\begin{table}[htbp]
+\centering
+\caption{First four simple zeros of $4^z - 4z$ (for $B_q$) and $16^z - 8z$ (for $G_q$) in $\{\RePart(z) > 1\}$, from $160$-digit \texttt{mpmath} numerical cross-check.}
+\label{tab:limit}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+$k$ & $\RePart(z_k^*)$ & $\ImPart(z_k^*)$ & $\RePart(z_k^*/2)$ & $\ImPart(z_k^*/2)$ \\
+\midrule
+1 & $2.272682465$ & $5.376987588$ & $1.136341233$ & $2.688493794$ \\
+2 & $2.686682381$ & $10.00863407$ & $1.343341191$ & $5.004317035$ \\
+3 & $2.947709445$ & $14.58633264$ & $1.473854722$ & $7.293166318$ \\
+4 & $3.139026979$ & $19.14530288$ & $1.569513490$ & $9.572651438$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\appendix
+
+\section{Reproducibility and Verification Inventory}
+
+The companion repository separates analytical proofs, exact finite scripts, kernel-checked Lean declarations, and high-precision numerical cross-checks into distinct layers.
+
+\subsection{Exact Integer and Rational Script}
+An AST test in \texttt{tests/test\_all.py} enforces zero floating-point literals, zero \texttt{float()} calls, and zero imports of \texttt{numpy}, \texttt{scipy}, \texttt{mpmath}, \texttt{decimal}, or \texttt{cmath}. The exact verification domains are:
+\begin{itemize}
+  \item Direct facet-inequality lattice-point enumeration against the closed-form polynomial: $B_2$ ($m = 0$ to $4$), $B_3$ ($m = 0$ to $3$), $G_2$ ($m = 0$ to $4$), and $G_3$ ($m = 0$ to $3$).
+  \item Direct check of the single-pair symmetry identity~\eqref{eq:pair-diff}: $B_q$ ($q = 2$ to $6$, $m = 1$ to $6$) and $G_q$ ($q = 2$ to $4$, $m = 1$ to $5$).
+  \item Exact $\mathbb{Q}$ check of the negative-binomial identity~\eqref{eq:negbin-id}: $B_q$ ($q = 2$ to $6$) and $G_q$ ($q = 2$ to $4$) at $z \in \{3/2, 2, 5/2, 3\}$.
+  \item Exact $h^*$ nonnegativity, $h_0^* = 1$, $D + 1 + h_1^* = |E|$, $P(0) = D!$, leading coefficient $\sum_j h_j^*$, and strict positivity of all Ehrhart coefficients: $B_q$ ($q = 2$ to $25$) and $G_q$ ($q = 2$ to $20$).
+  \item Exact integer Wronskian witnesses: $W_{B_5}(0) > 0, W_{B_5}(3) < 0$; $W_{B_6}(0) > 0, W_{B_6}(3) < 0$; $W_{G_6}(0) > 0, W_{G_6}(1) < 0$.
+  \item Exact rational Routh first-column computation (no zero pivots encountered): $B_q$ ($q = 2$ to $8$) and $G_q$ ($q = 2$ to $7$), yielding zero negative entries for $B_2$ to $B_4$ and $G_2$ to $G_5$, and one negative entry (two sign changes) for $B_5$ to $B_8$ and $G_6, G_7$.
+\end{itemize}
+
+\subsection{Pure-\texttt{Init} Lean 4.36.0 Formalization}
+Built with options \texttt{autoImplicit} false, \texttt{relaxedAutoImplicit} false, and \texttt{warningAsError} true, without Mathlib, zero \texttt{sorry}, zero custom axioms, and zero \texttt{native\_decide}, and independently re-checked by \texttt{leanchecker} (\texttt{fresh} flag). This module formalizes concrete exact evaluations, the three integer Wronskian instability witnesses, $B_2$ facet enumeration at $m = 0, 1, 2, 3$, and four small integer lemmas; it does not formalize Proposition~\ref{prop:facets}, the general-$q$ proof of Theorem~\ref{thm:hstar}, Lemma~\ref{lem:wronskian} over $\mathbb{C}$, or Theorem~\ref{thm:asymptotic}. Table~\ref{tab:lean} lists all $33$ declarations audited by \texttt{lean/AuditAxioms.lean} verbatim, together with their exact axiom sets (each a subset of $\{\texttt{propext}, \texttt{Quot.sound}\}$; \texttt{Classical.choice} is not used).
+
+\begin{table}[htbp]
+\centering
+\caption{Verbatim list of all $33$ audited Lean~4.36.0 declarations in \texttt{EdgeStability} and their exact axiom sets from \texttt{lean/AuditAxioms.lean}.}
+\label{tab:lean}
+\footnotesize
+\begin{tabular}{ll}
+\toprule
+Declaration & Axioms \\
+\midrule
+\texttt{EdgeStability.max\_sub\_max\_neg} & \texttt{[propext, Quot.sound]} \\
+\texttt{EdgeStability.re\_logderiv\_num\_eq} & \texttt{[propext]} \\
+\texttt{EdgeStability.stable\_factor\_re\_pos} & \texttt{[propext, Quot.sound]} \\
+\texttt{EdgeStability.not\_wronskian\_pos\_of\_witness} & \texttt{[propext, Quot.sound]} \\
+\texttt{EdgeStability.B2\_facet\_match\_m0} & \texttt{[propext]} \\
+\texttt{EdgeStability.B2\_facet\_match\_m1} & \texttt{[propext]} \\
+\texttt{EdgeStability.B2\_facet\_match\_m2} & \texttt{[propext]} \\
+\texttt{EdgeStability.B2\_facet\_match\_m3} & \texttt{[propext]} \\
+\texttt{EdgeStability.hstar\_B2\_eq} & none \\
+\texttt{EdgeStability.hstar\_B3\_eq} & none \\
+\texttt{EdgeStability.hstar\_B4\_eq} & none \\
+\texttt{EdgeStability.hstar\_B5\_eq} & none \\
+\texttt{EdgeStability.vol\_B5\_eq} & none \\
+\texttt{EdgeStability.edges\_B5\_eq} & \texttt{[propext]} \\
+\texttt{EdgeStability.const\_B5\_eq} & \texttt{[propext]} \\
+\texttt{EdgeStability.lead\_B5\_eq} & \texttt{[propext]} \\
+\texttt{EdgeStability.hstar\_B2\_to\_B6\_nonneg} & none \\
+\texttt{EdgeStability.hstar\_G2\_to\_G6\_nonneg} & none \\
+\texttt{EdgeStability.B5\_ehrhart\_coeffs\_pos} & \texttt{[propext]} \\
+\texttt{EdgeStability.B6\_ehrhart\_coeffs\_pos} & \texttt{[propext]} \\
+\texttt{EdgeStability.G6\_ehrhart\_coeffs\_pos} & \texttt{[propext]} \\
+\texttt{EdgeStability.G6\_edges\_eq} & \texttt{[propext]} \\
+\texttt{EdgeStability.W\_B5\_at\_0\_pos} & \texttt{[propext]} \\
+\texttt{EdgeStability.W\_B5\_at\_3\_eq} & \texttt{[propext]} \\
+\texttt{EdgeStability.W\_B5\_at\_3\_neg} & \texttt{[propext]} \\
+\texttt{EdgeStability.not\_stable\_B5\_cert} & \texttt{[propext, Quot.sound]} \\
+\texttt{EdgeStability.W\_B6\_at\_3\_eq} & \texttt{[propext]} \\
+\texttt{EdgeStability.W\_B6\_at\_3\_neg} & \texttt{[propext]} \\
+\texttt{EdgeStability.not\_stable\_B6\_cert} & \texttt{[propext, Quot.sound]} \\
+\texttt{EdgeStability.W\_G6\_at\_0\_pos} & \texttt{[propext]} \\
+\texttt{EdgeStability.W\_G6\_at\_1\_neg} & \texttt{[propext]} \\
+\texttt{EdgeStability.not\_stable\_G6\_cert} & \texttt{[propext, Quot.sound]} \\
+\texttt{EdgeStability.bundled\_instability\_cert} & \texttt{[propext, Quot.sound]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{High-Precision Numerical Cross-Check}
+Run at $160$ decimal digits in \texttt{mpmath}, this script provides numerical cross-checks of root locations (Tables~\ref{tab:bq} and~\ref{tab:gq}), asymptotic limit zeros (Table~\ref{tab:limit}), and convergence errors of~\eqref{eq:lim-bq} and~\eqref{eq:lim-gq} at $z = 1.5 + i$ and $z = 2.0$ for $q \in \{20, 50, 100, 200\}$ (at $z = 2.0$, errors decrease from $0.069604$ to $0.0066959$ for $B_q$ and from $0.18512$ to $0.01985$ for $G_q$). It is strictly a numerical cross-check and does not prove exactness.
+
+\begin{thebibliography}{9}
+
+\bibitem{BDDPS2005}
+M.~Beck, J.~A.~De~Loera, M.~Develin, J.~Pfeifle, and R.~P.~Stanley,
+\emph{Coefficients and roots of Ehrhart polynomials},
+in \emph{Integer Points in Polyhedra: Geometry, Number Theory, Algebra, Optimization},
+Contemp.\ Math.~\textbf{374}, Amer.\ Math.\ Soc., Providence, RI, 2005, pp.~15-36.
+
+\bibitem{Matsui2011}
+T.~Matsui, A.~Higashitani, Y.~Nagazawa, H.~Ohsugi, and T.~Hibi,
+\emph{Roots of Ehrhart polynomials arising from graphs},
+J.\ Algebraic Combin.~\textbf{34} (2011), 721-749; arXiv:1003.5444v2.
+
+\bibitem{OhsugiHibi1998}
+H.~Ohsugi and T.~Hibi,
+\emph{Normal polytopes arising from finite graphs},
+J.\ Algebra~\textbf{207} (1998), 409-426.
+
+\bibitem{Stanley1980}
+R.~P.~Stanley,
+\emph{Decompositions of rational convex polytopes},
+Ann.\ Discrete Math.~\textbf{6} (1980), 333-342.
+
+\end{thebibliography}
+
+\end{document}

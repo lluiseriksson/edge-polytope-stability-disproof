@@ -1,0 +1,10 @@
+name = "edge_stability"
+defaultTargets = ["EdgeStability"]
+
+[lean_options]
+autoImplicit = false
+relaxedAutoImplicit = false
+warningAsError = true
+
+[[lean_lib]]
+name = "EdgeStability"

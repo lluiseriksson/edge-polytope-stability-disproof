@@ -1,0 +1,33 @@
+'EdgeStability.max_sub_max_neg' depends on axioms: [propext, Quot.sound]
+'EdgeStability.re_logderiv_num_eq' depends on axioms: [propext]
+'EdgeStability.stable_factor_re_pos' depends on axioms: [propext, Quot.sound]
+'EdgeStability.not_wronskian_pos_of_witness' depends on axioms: [propext, Quot.sound]
+'EdgeStability.B2_facet_match_m0' depends on axioms: [propext]
+'EdgeStability.B2_facet_match_m1' depends on axioms: [propext]
+'EdgeStability.B2_facet_match_m2' depends on axioms: [propext]
+'EdgeStability.B2_facet_match_m3' depends on axioms: [propext]
+'EdgeStability.hstar_B2_eq' does not depend on any axioms
+'EdgeStability.hstar_B3_eq' does not depend on any axioms
+'EdgeStability.hstar_B4_eq' does not depend on any axioms
+'EdgeStability.hstar_B5_eq' does not depend on any axioms
+'EdgeStability.vol_B5_eq' does not depend on any axioms
+'EdgeStability.edges_B5_eq' depends on axioms: [propext]
+'EdgeStability.const_B5_eq' depends on axioms: [propext]
+'EdgeStability.lead_B5_eq' depends on axioms: [propext]
+'EdgeStability.hstar_B2_to_B6_nonneg' does not depend on any axioms
+'EdgeStability.hstar_G2_to_G6_nonneg' does not depend on any axioms
+'EdgeStability.B5_ehrhart_coeffs_pos' depends on axioms: [propext]
+'EdgeStability.B6_ehrhart_coeffs_pos' depends on axioms: [propext]
+'EdgeStability.G6_ehrhart_coeffs_pos' depends on axioms: [propext]
+'EdgeStability.G6_edges_eq' depends on axioms: [propext]
+'EdgeStability.W_B5_at_0_pos' depends on axioms: [propext]
+'EdgeStability.W_B5_at_3_eq' depends on axioms: [propext]
+'EdgeStability.W_B5_at_3_neg' depends on axioms: [propext]
+'EdgeStability.not_stable_B5_cert' depends on axioms: [propext, Quot.sound]
+'EdgeStability.W_B6_at_3_eq' depends on axioms: [propext]
+'EdgeStability.W_B6_at_3_neg' depends on axioms: [propext]
+'EdgeStability.not_stable_B6_cert' depends on axioms: [propext, Quot.sound]
+'EdgeStability.W_G6_at_0_pos' depends on axioms: [propext]
+'EdgeStability.W_G6_at_1_neg' depends on axioms: [propext]
+'EdgeStability.not_stable_G6_cert' depends on axioms: [propext, Quot.sound]
+'EdgeStability.bundled_instability_cert' depends on axioms: [propext, Quot.sound]
