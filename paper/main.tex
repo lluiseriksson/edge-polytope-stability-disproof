@@ -38,7 +38,7 @@
 \begin{document}
 
 \begin{abstract}
-Matsui, Higashitani, Nagazawa, Ohsugi, and Hibi (\emph{J.~Algebraic Combin.}~\textbf{34}, 2011, Question~2.1; arXiv:1003.5444v2) verified by exhaustive computation that every connected simple graph of order $d \le 9$ has a Hurwitz-stable edge polytope Ehrhart polynomial $i(\mathcal{P}_G, m)$ (all roots satisfy $\RePart(z) < 0$), and asked whether $i(\mathcal{P}_G, m)$ is always stable for every $d$ and every connected simple graph $G$ of order $d$. We answer this question in the negative in a strong quantitative sense by analyzing two explicit infinite families: the clique-bowties $B_q := K_{q+1} \vee K_{q+1}$ of order $d = 2q+1$ and the vertex-transitive, $(3q-1)$-regular, $2q$-connected complements $G_q := K_{4q} \setminus (K_{q,q} \sqcup K_{q,q})$ of order $d = 4q$.
+Matsui, Higashitani, Nagazawa, Ohsugi, and Hibi (\emph{J.~Algebraic Combin.}~\textbf{34}, 2011; arXiv:1003.5444v2, Section~2.1, label \texttt{q:leftplane}) observed numerically by exhaustive computation across all $273{,}192$ connected simple graphs of order $2 \le d \le 9$ that every resulting edge polytope Ehrhart polynomial $i(\mathcal{P}_G, m)$ appeared Hurwitz-stable (all roots satisfy $\RePart(z) < 0$), and asked whether $i(\mathcal{P}_G, m)$ is always stable for every $d$ and every connected simple graph $G$ of order $d$. We answer this question in the negative in a strong quantitative sense by analyzing two explicit infinite families: the clique-bowties $B_q := K_{q+1} \vee K_{q+1}$ of order $d = 2q+1$ and the vertex-transitive, $(3q-1)$-regular, $2q$-connected complements $G_q := K_{4q} \setminus (K_{q,q} \sqcup K_{q,q})$ of order $d = 4q$.
 
 Our purely analytical results establish: (1) an exact independent-set facet characterization of both polytopes via a layer-cake Farkas proof; (2) exact closed-form $h^*$-polynomials for all $q \ge 2$ via disjoint-event inclusion-exclusion and an elementary symmetry bijection; (3) the elementary Hermite-Biehler style necessary condition that a stable real polynomial satisfies $W(t) > 0$ for all $t \ge 0$, where $W$ is the real-imaginary Wronskian on the imaginary axis; and (4) the uniform asymptotic limits $q^{-2z} i(\mathcal{P}_{B_q}, z) \to (4^z - 4z)/\Gamma(2z+1)$ and $q^{-2z} i(\mathcal{P}_{G_q}, z) \to (16^z - 8z)/\Gamma(2z+1)$ on compact subsets of $\{\RePart(z) > 1\}$, proving via Rouch\'e's and Hurwitz's theorems that $\sup\{\RePart(z) : i(\mathcal{P}_G, z) = 0\} \to +\infty$ as $q \to \infty$ in both families, and that arbitrarily many roots lie in $\{\RePart(z) > M\}$ for every $M > 0$.
 
@@ -59,13 +59,13 @@ where $\{e_v : v \in V\}$ is the standard basis of $\mathbb{R}^V$. If $G$ is con
 \]
 where $h^*(\mathcal{P}_G; t) = \sum_{j=0}^{D} h_j^* t^j$ is the $h^*$-polynomial of $\mathcal{P}_G$, with nonnegative integer coefficients by Stanley's nonnegativity theorem~\cite{Stanley1980}.
 
-A polynomial $f \in \mathbb{C}[z]$ is called \emph{stable} (or Hurwitz stable) if every root $z \in \mathbb{C}$ of $f$ satisfies $\RePart(z) < 0$. Motivated by the strip conjecture $-D \le \RePart(z) \le D - 1$ of Beck, De Loera, Develin, Pfeifle, and Stanley~\cite{BDDPS2005}, Matsui, Higashitani, Nagazawa, Ohsugi, and Hibi~\cite{Matsui2011} computed the Ehrhart polynomials and roots of $\mathcal{P}_G$ for all $261{,}080$ connected simple graphs of order $d \le 9$. They observed that all roots lie in the open left half-plane, with closest points to the imaginary axis approximately $-0.583002 \pm 0.645775i$ at $d = 7$, $-0.213574 \pm 2.469065i$ at $d = 8$, and $-0.001610 \pm 2.324505i$ at $d = 9$. They also proved analytically that $i(\mathcal{P}_{K_d}, z)$ is stable for every complete graph $K_d$. This led them to pose the following open question (\cite[Question~\texttt{q:leftplane}, Section~2.1]{Matsui2011}):
+A polynomial $f \in \mathbb{C}[z]$ is called \emph{stable} (or Hurwitz stable) if every root $z \in \mathbb{C}$ of $f$ satisfies $\RePart(z) < 0$. Motivated by the strip conjecture $-D \le \RePart(z) \le D - 1$ of Beck, De Loera, Develin, Pfeifle, and Stanley~\cite{BDDPS2005}, Matsui, Higashitani, Nagazawa, Ohsugi, and Hibi~\cite{Matsui2011} computed the Ehrhart polynomials and roots of $\mathcal{P}_G$ for all $273{,}192$ connected simple graphs of orders $2 \le d \le 9$ (including the $261{,}080$ of order $d = 9$). They observed that all roots lie in the open left half-plane, with closest points to the imaginary axis approximately $-0.583002 \pm 0.645775i$ at $d = 7$, $-0.213574 \pm 2.469065i$ at $d = 8$, and $-0.001610 \pm 2.324505i$ at $d = 9$. They also proved analytically that $i(\mathcal{P}_{K_d}, z)$ is stable for every complete graph $K_d$. This led them to pose the following open question (\cite[Question~\texttt{q:leftplane}, Section~2.1]{Matsui2011}):
 
 \medskip
 \noindent\textbf{Question (Matsui et al., 2011).} \emph{For any $d$ and any connected simple graph $G$ of order $d$, is $i(\mathcal{P}_G, m)$ always a stable polynomial?}
 \medskip
 
-In this paper we resolve this question in the negative and show that the failure is unbounded in the open right half-plane, even under strong symmetry and connectivity assumptions.
+In this paper we give a complete analytical negative resolution of this question and show that the failure is unbounded in the open right half-plane, even under strong symmetry and connectivity assumptions.
 
 \begin{definition}\label{def:families}
 For every integer $q \ge 2$, define two connected non-bipartite simple graphs:
@@ -75,10 +75,10 @@ For every integer $q \ge 2$, define two connected non-bipartite simple graphs:
 \end{enumerate}
 \end{definition}
 
-Note that $G_q$ is vertex-transitive (its automorphism group contains $(S_q \wr S_2) \wr S_2$, acting transitively on $V(G_q)$), $(3q-1)$-regular, and exactly $2q$-connected: deleting $B_1 \cup B_2$ disconnects $A_1$ from $A_2$, so $\kappa(G_q) \le 2q$, whereas deleting any set $S$ with $|S| < 2q$ leaves at least one vertex in $A_1 \cup A_2$ and at least one vertex in $B_1 \cup B_2$, and since every vertex in $A_1 \cup A_2$ is adjacent to every vertex in $B_1 \cup B_2$, the graph $G_q - S$ is connected of diameter at most $2$.
+For every $q \ge 2$, both $B_q$ and $G_q$ contain triangles (in $B_q$, each $K_{q+1}$ has $q + 1 \ge 3$ vertices; in $G_q$, any edge inside $A_1$ together with any vertex of $B_1$ forms a $K_3$), so both graphs are non-bipartite and satisfy $\dim \mathcal{P}_G = d - 1$. Note that $G_q$ is vertex-transitive (its automorphism group contains $(S_q \wr S_2) \wr S_2$, acting transitively on $V(G_q)$), $(3q-1)$-regular, and exactly $2q$-connected: deleting $B_1 \cup B_2$ disconnects $A_1$ from $A_2$, so $\kappa(G_q) \le 2q$, whereas deleting any set $S$ with $|S| < 2q$ leaves at least one vertex in $A_1 \cup A_2$ and at least one vertex in $B_1 \cup B_2$, and since every vertex in $A_1 \cup A_2$ is adjacent to every vertex in $B_1 \cup B_2$, the graph $G_q - S$ is connected of diameter at most $2$.
 
-\begin{remark}[Scope and normality]
-We do not claim that $d = 11$ is the globally smallest order of a counterexample across all connected simple graphs, because we do not exhaustively examine all connected simple graphs of order $10$. Our counterexample $B_5 = K_6 \vee K_6$ has order $d = 11$, just two vertices above the exhaustive $d \le 9$ verification of~\cite{Matsui2011}. Moreover, for every $q \ge 3$, both $B_q$ and $G_q$ fail the Ohsugi-Hibi odd-cycle condition~\cite{OhsugiHibi1998} (two vertex-disjoint triangles lie in $A$ and $B$ for $B_q$, and in $A_1$ and $A_2$ for $G_q$, with no edge joining them), so their edge polytopes are non-normal. The question in~\cite{Matsui2011} imposes no normality hypothesis on $G$.
+\begin{remark}[Scope, priority, and normality]
+We make no claim to be the first to exhibit a counterexample to Question~\texttt{q:leftplane}, nor do we claim that $d = 11$ is the globally smallest order of a counterexample across all connected simple graphs (we do not exhaustively examine all connected simple graphs of order $10$). Our contribution is a self-contained analytical disproof via explicit infinite families ($B_q$ and vertex-transitive, regular, $2q$-connected $G_q$), exact closed-form $h^*$-polynomials, exact integer Wronskian instability certificates (including the $11$-vertex graph $B_5 = K_6 \vee K_6$, two vertices above the $d \le 9$ computation of~\cite{Matsui2011}), and an unconditional proof that $\sup \RePart(z) \to +\infty$ with arbitrarily many right-half-plane roots. Moreover, for every $q \ge 3$, both $B_q$ and $G_q$ fail the Ohsugi-Hibi odd-cycle condition~\cite{OhsugiHibi1998} (two vertex-disjoint triangles lie in $A$ and $B$ for $B_q$, and in $A_1$ and $A_2$ for $G_q$, with no edge joining them), so their edge polytopes are non-normal. The question in~\cite{Matsui2011} imposes no normality hypothesis on $G$.
 \end{remark}
 
 \section{Main Results}
@@ -274,7 +274,7 @@ For any $D \ge 1$, extracting even powers of $r = t^{1/2}$ from $(1 - r)^{-(D + 
 \]
 Applying~\eqref{eq:single-gf} and~\eqref{eq:e0-gf} yields~\eqref{eq:hstar-bq}.
 
-\emph{Family $G_q$ ($D = 4q - 1$, $c = 2q$).} By Corollary~\ref{cor:bq-gq-facets}(2), $S_0^{G_q}(m) \setminus m\mathcal{P}_{G_q} = \mathcal{B}_{A_1, A_2}(m) \cup \mathcal{B}_{B_1, B_2}(m)$. The two unions are disjoint: every event in $\mathcal{B}_{A_1, A_2}(m)$ implies either $2x_u + S_{A_2} > 2m$ or $2(x_u + x_w) > 2m$, and in either case $S_A > m$; symmetrically, every event in $\mathcal{B}_{B_1, B_2}(m)$ implies $S_B > m$, contradicting $S_A + S_B = 2m$. Therefore
+\emph{Family $G_q$ ($D = 4q - 1$, $c = 2q$).} By Corollary~\ref{cor:bq-gq-facets}(2), $S_0^{G_q}(m) \setminus m\mathcal{P}_{G_q} = \mathcal{B}_{A_1, A_2}(m) \cup \mathcal{B}_{B_1, B_2}(m)$. The two unions are disjoint: every event in $\mathcal{B}_{A_1, A_2}(m)$ implies one of $2x_u + S_{A_2} > 2m$ (giving $2S_A \ge 2x_u + S_{A_2} > 2m$), $2x_w + S_{A_1} > 2m$ (giving $2S_A \ge 2x_w + S_{A_1} > 2m$), or $x_u + x_w > m$ (giving $S_A \ge x_u + x_w > m$), and in all three cases $S_A > m$; symmetrically, every event in $\mathcal{B}_{B_1, B_2}(m)$ implies $S_B > m$, contradicting $S_A + S_B = 2m$. Therefore
 \[
   i(\mathcal{P}_{G_q}, m) = \binom{2m + 4q - 1}{4q - 1} - |\mathcal{B}_{A_1, A_2}(m)| - |\mathcal{B}_{B_1, B_2}(m)|.
 \]
@@ -405,7 +405,7 @@ Now let $h(z) := 4^z - 4z$. For each integer $k \ge 1$, set
 \]
 so $4^{w_k - 1} = i y_k$. For any $\delta \in \mathbb{C}$ with $|\delta| = 1/4$, we have $h(w_k + \delta) = 4 i y_k (e^{\delta \ln 4} - 1) - 4(x_k + \delta)$. Since $|u| := |\delta \ln 4| = (\ln 4)/4 < 1/2$, we have $|e^u - 1| \ge |u| - \sum_{n=2}^{\infty} |u|^n / n! \ge |u| - |u|^2 > |u|/2$, hence $|4 i y_k (e^{\delta \ln 4} - 1)| > \frac{\ln 4}{2} y_k$, whereas $|4(x_k + \delta)| \le 4(x_k + 1/4) = O(\ln y_k) = o(y_k)$. For all sufficiently large $k$, Rouch\'e's theorem implies that $h$ has the same number of zeros (with multiplicity) in $B_k := \{z : |z - w_k| < 1/4\}$ as $g_k(z) := 4 i y_k (e^{(z - w_k)\ln 4} - 1)$. Since $2\pi / \ln 4 > 4.5 > 1/4$, the only zero of $g_k$ in $B_k$ is the simple zero at $w_k$; thus $h$ has a unique simple zero $z_k^* \in B_k$.
 
-For large $k$, the closed disks $\overline{B_k}$ are pairwise disjoint subsets of $\{\RePart(z) > 1\}$ with $\RePart(z) > x_k - 1/4 \to +\infty$ on $B_k$. Because $1/\Gamma(2z + 1)$ is entire and zero-free, $f_B(z) := (4^z - 4z)/\Gamma(2z + 1)$ has a unique simple zero in each $B_k$ and does not vanish on $\partial B_k$. By Hurwitz's theorem applied to~\eqref{eq:lim-bq}, given any $M > 0$ and $N \ge 1$, selecting $N$ such disks contained in $\{\RePart(z) > M\}$ yields $q_0$ such that for all $q \ge q_0$, $i(\mathcal{P}_{B_q}, z)$ has a root in each selected disk.
+For large $k$, the closed disks $\overline{B_k}$ are pairwise disjoint subsets of $\{\RePart(z) > 1\}$ with $\RePart(z) > x_k - 1/4 \to +\infty$ on $B_k$. Because $1/\Gamma(2z + 1)$ is entire and zero-free on $\{\RePart(z) > 1\}$, $f_B(z) := (4^z - 4z)/\Gamma(2z + 1)$ has a unique simple zero in each $B_k$ and does not vanish on $\partial B_k$. By Hurwitz's theorem applied to~\eqref{eq:lim-bq}, given any $M > 0$ and $N \ge 1$, selecting $N$ such disks contained in $\{\RePart(z) > M\}$ yields $q_0$ such that for all $q \ge q_0$, $i(\mathcal{P}_{B_q}, z)$ has a root in each selected disk.
 
 For $G_q$, since $16^z - 8z = 4^{2z} - 4(2z)$, the limit function $f_G(z) := (16^z - 8z)/\Gamma(2z + 1)$ has a unique simple zero $z_k^*/2$ in each rescaled disk $\tfrac{1}{2} B_k$, with $\RePart(z_k^*/2) > (x_k - 1/4)/2 \to +\infty$. Applying Hurwitz's theorem to~\eqref{eq:lim-gq} completes the proof.
 \end{proof}
@@ -481,7 +481,7 @@ $q$ & $d$ & $D$ & $|E|$ & $\#\mathrm{pos}$ & $\max \RePart(z)$ & $|\ImPart(z)|$ 
 7 & 15 & 14 & 56 & 2 & $+0.45185479$ & $1.56206865$ & $[11]$ \\
 8 & 17 & 16 & 72 & 2 & $+0.56834366$ & $1.47097618$ & $[13]$ \\
 9 & 19 & 18 & 90 & 2 & $+0.65459934$ & $1.39188951$ & not run \\
-10 & 21 & 20 & 110 & 2 & $+0.72064883$ & $1.32364227$ & not run \\
+10 & 21 & 20 & 110 & 2 & $+0.72064883$ & $1.32364226$ & not run \\
 12 & 25 & 24 & 156 & 2 & $+0.81462484$ & $1.21321930$ & not run \\
 15 & 31 & 30 & 240 & 2 & $+0.90248347$ & $1.09315487$ & not run \\
 20 & 41 & 40 & 420 & 2 & $+0.98443941$ & $0.96271592$ & not run \\
@@ -518,7 +518,7 @@ $q$ & $d$ & $D$ & $|E|$ & $\#\mathrm{pos}$ & $\max \RePart(z)$ & $|\ImPart(z)|$ 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.9\textwidth]{../figures/root_trajectory.pdf}
-\caption{Maximum real part of the roots of $i(\mathcal{P}_G, z)$ versus graph order $d$ for $B_q$ ($q = 2$ to $25$) and $G_q$ ($q = 2$ to $20$), from $160$-digit \texttt{mpmath} numerical cross-check, alongside the maximum over all $261{,}080$ connected simple graphs of order $d \le 9$ reported in~\cite{Matsui2011}.}
+\caption{Maximum real part of the roots of $i(\mathcal{P}_G, z)$ versus graph order $d$ for $B_q$ ($q = 2$ to $25$) and $G_q$ ($q = 2$ to $20$), from $160$-digit \texttt{mpmath} numerical cross-check, alongside the maximum over all $273{,}192$ connected simple graphs of orders $2 \le d \le 9$ reported in~\cite{Matsui2011}.}
 \label{fig:traj}
 \end{figure}
 
@@ -529,7 +529,7 @@ $q$ & $d$ & $D$ & $|E|$ & $\#\mathrm{pos}$ & $\max \RePart(z)$ & $|\ImPart(z)|$ 
 \label{fig:roots}
 \end{figure}
 
-Table~\ref{tab:limit} lists the first four simple zeros in $\{\RePart(z) > 1\}$ of the limiting functions $4^z - 4z$ and $16^z - 8z$ (which are exact halves of each other since $16^z - 8z = 4^{2z} - 4(2z)$). While the first pair of right-half-plane roots seen in Tables~\ref{tab:bq} and~\ref{tab:gq} enters near $\RePart(z) = 1$, the zeros $z_k^*$ and $z_k^*/2$ diverge logarithmically in $k$ to $\RePart(z) = +\infty$.
+Table~\ref{tab:limit} lists numerical approximations to the first four simple zeros in $\{\RePart(z) > 1\}$ of the limiting functions $4^z - 4z$ and $16^z - 8z$ (which are exact halves of each other since $16^z - 8z = 4^{2z} - 4(2z)$). Note that the Rouch\'e argument in the proof of Theorem~\ref{thm:asymptotic} establishes the existence and simplicity of $z_k^*$ for all sufficiently large $k$, while the entries $k = 1, 2, 3, 4$ in Table~\ref{tab:limit} are obtained numerically at $160$ digits in \texttt{mpmath} (and are not asserted to exceed the asymptotic Rouch\'e threshold). While the first pair of right-half-plane roots seen in Tables~\ref{tab:bq} and~\ref{tab:gq} enters near $\RePart(z) = 1$, the zeros $z_k^*$ and $z_k^*/2$ diverge logarithmically in $k$ to $\RePart(z) = +\infty$.
 
 \begin{table}[htbp]
 \centering
@@ -566,7 +566,7 @@ An AST test in \texttt{tests/test\_all.py} enforces zero floating-point literals
 \end{itemize}
 
 \subsection{Pure-\texttt{Init} Lean 4.36.0 Formalization}
-Built with options \texttt{autoImplicit} false, \texttt{relaxedAutoImplicit} false, and \texttt{warningAsError} true, without Mathlib, zero \texttt{sorry}, zero custom axioms, and zero \texttt{native\_decide}, and independently re-checked by \texttt{leanchecker} (\texttt{fresh} flag). This module formalizes concrete exact evaluations, the three integer Wronskian instability witnesses, $B_2$ facet enumeration at $m = 0, 1, 2, 3$, and four small integer lemmas; it does not formalize Proposition~\ref{prop:facets}, the general-$q$ proof of Theorem~\ref{thm:hstar}, Lemma~\ref{lem:wronskian} over $\mathbb{C}$, or Theorem~\ref{thm:asymptotic}. Table~\ref{tab:lean} lists all $33$ declarations audited by \texttt{lean/AuditAxioms.lean} verbatim, together with their exact axiom sets (each a subset of $\{\texttt{propext}, \texttt{Quot.sound}\}$; \texttt{Classical.choice} is not used).
+Built with \texttt{autoImplicit} and \texttt{relaxedAutoImplicit} disabled and \texttt{warningAsError} enabled, without Mathlib, \texttt{sorry}, custom axioms, or \texttt{native\_decide}, and re-checked via \texttt{leanchecker} with the \texttt{fresh} flag. This module formalizes concrete exact evaluations, the three integer Wronskian instability witnesses, $B_2$ facet enumeration at $m = 0, 1, 2, 3$, and four small integer lemmas; it does not formalize Proposition~\ref{prop:facets}, the general-$q$ proof of Theorem~\ref{thm:hstar}, Lemma~\ref{lem:wronskian} over $\mathbb{C}$, or Theorem~\ref{thm:asymptotic}. Table~\ref{tab:lean} lists all $33$ declarations audited by \texttt{lean/AuditAxioms.lean} verbatim (the file also defines one auxiliary lemma \texttt{B2\_facet\_m3\_parts} supporting \texttt{B2\_facet\_match\_m3}), together with their exact axiom sets (each a subset of $\{\texttt{propext}, \texttt{Quot.sound}\}$; \texttt{Classical.choice} is not used).
 
 \begin{table}[htbp]
 \centering
